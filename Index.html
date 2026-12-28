@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 120 120%27%3E%3Ccircle cx=%2760%27 cy=%2760%27 r=%2756%27 fill=%27%231c1a17%27/%3E%3Cpath d=%27M38 36 L60 86 L82 36%27 fill=%27none%27 stroke=%27%23c9a961%27 stroke-width=%278%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
+<title>Vina Nail Studio | Nails, Lashes and Brows in Onehunga</title>
+<meta name="description" content="Acrylics, gel manicures, SNS dipping powder, spa pedicures and lashes at Dress Smart Onehunga. Open 7 days. Book online.">
+<style>
+:root{--gold:#a8853f;--gold-l:#c9a961;--gold-s:#f4ecdc;--ink:#1c1a17;--body:#4a453d;--mute:#8b8478;--line:#e9e3d8;--bg:#fff;--off:#faf8f4;
+--serif:"Didot","Bodoni 72","Big Caslon",Georgia,serif;--sans:"Avenir Next","Helvetica Neue",Helvetica,Arial,sans-serif;--e:cubic-bezier(.22,.7,.2,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font:16px/1.65 var(--sans);color:var(--body);background:var(--bg);-webkit-font-smoothing:antialiased;padding-bottom:56px}
+a{color:inherit}
+img{display:block;width:100%;height:100%;object-fit:cover}
+h1,h2,h3{font-family:var(--serif);font-weight:400;color:var(--ink);line-height:1.1}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+.kicker{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 30px;background:var(--ink);color:#fff;text-decoration:none;font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:500;border:1px solid var(--ink);cursor:pointer;font-family:var(--sans);transition:background .3s,color .3s,border-color .3s}
+.btn:hover{background:var(--gold);border-color:var(--gold)}
+.btn.line{background:transparent;color:var(--ink)}
+.btn.line:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.gold{background:var(--gold);border-color:var(--gold)}.btn.gold:hover{background:var(--ink);border-color:var(--ink)}
+.fade{opacity:0;transform:translateY(18px);transition:opacity .9s var(--e),transform .9s var(--e)}
+.fade.in{opacity:1;transform:none}
+/* photo slots */
+.ph video{width:100%;height:100%;object-fit:cover;display:block}
+.ph{position:relative;overflow:hidden;background:linear-gradient(135deg,#f6f1e7,#ede3d0)}
+.ph img{transition:transform 1.2s var(--e)}
+
+.ph.empty:after{content:attr(data-label);position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#b3a689;padding:20px}
+.ph.empty:before{content:"";position:absolute;inset:14px;border:1px solid rgba(168,133,63,.25)}
+/* top bar + nav */
+.top{background:var(--ink);color:#e9dfc9;font-size:12px;letter-spacing:.06em;text-align:center;padding:9px 16px}
+.top a{color:#fff}
+nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-bottom:1px solid transparent;transition:border-color .3s}
+nav.s{border-color:var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:78px}
+.logo{display:flex;flex-direction:column;align-items:center;text-decoration:none;line-height:1}
+.logo b{font-family:var(--serif);font-weight:400;font-size:26px;letter-spacing:.32em;color:var(--ink);margin-right:-.32em}
+.logo small{font-size:9px;letter-spacing:.5em;color:var(--gold);margin-top:6px;margin-right:-.5em}
+.links{display:flex;gap:34px;align-items:center}
+.links a{text-decoration:none;font-size:13px;letter-spacing:.08em;color:var(--ink);position:relative}
+.links a:not(.btn):after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:1px;background:var(--gold);transform:scaleX(0);transition:transform .35s var(--e)}
+.links a:not(.btn):hover:after{transform:scaleX(1)}
+.links .btn{padding:11px 22px;font-size:12px}
+@media(max-width:860px){.links a:not(.btn){display:none}}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);min-height:calc(100vh - 114px);max-height:820px}
+.hero .copy{display:flex;flex-direction:column;justify-content:center;padding:60px 6vw 60px max(28px,calc((100vw - 1180px)/2 + 28px));background:var(--off)}
+.hero h1{font-size:clamp(46px,5.6vw,80px);margin:22px 0 24px;letter-spacing:-.01em}
+.hero h1 i{color:var(--gold)}
+.hero p{max-width:440px;font-size:17px;margin-bottom:36px}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap}
+.hero .meta{display:flex;gap:30px;margin-top:54px;padding-top:26px;border-top:1px solid var(--line);font-size:13px;flex-wrap:wrap}
+.hero .meta b{display:block;color:var(--ink);font-weight:600;font-size:13px}
+.hero .pics{display:grid;grid-template-columns:1.3fr 1fr;grid-template-rows:1fr 1fr;gap:6px;padding:6px 0 6px 6px}
+.hero .pics .ph:first-child{grid-row:1/3}
+.status{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink)}
+.status i{width:8px;height:8px;border-radius:50%;background:#5c9a6b;box-shadow:0 0 0 4px rgba(92,154,107,.15)}
+.status.closed i{background:#b46b5c;box-shadow:0 0 0 4px rgba(180,107,92,.15)}
+@media(max-width:900px){.hero{grid-template-columns:1fr;max-height:none}.hero .pics{height:70vw;padding:6px}}
+/* trust strip */
+.trust{border-block:1px solid var(--line)}
+.trust .wrap{display:grid;grid-template-columns:repeat(4,1fr);text-align:center}
+.trust div div{padding:26px 10px;font-size:13px}
+.trust b{display:block;font-family:var(--serif);font-weight:400;font-size:20px;color:var(--ink)}
+.trust .wrap>div+div{border-left:1px solid var(--line)}
+@media(max-width:760px){.trust .wrap{grid-template-columns:1fr 1fr}.trust .wrap>div:nth-child(3){border-left:0}.trust .wrap>div:nth-child(n+3){border-top:1px solid var(--line)}}
+section{padding:120px 0}
+.sh{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:54px;flex-wrap:wrap}
+.sh h2{font-size:clamp(36px,4.2vw,56px);margin-top:14px}
+.sh p{max-width:380px}
+/* services */
+.svc-tabs{display:flex;gap:0;border-bottom:1px solid var(--line);margin-bottom:10px;overflow-x:auto}
+.svc-tabs button{background:none;border:0;padding:16px 26px;font:500 13px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);cursor:pointer;position:relative;white-space:nowrap}
+.svc-tabs button.on{color:var(--ink)}
+.svc-tabs button.on:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--gold)}
+.svc-body{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:70px;align-items:start}
+@media(max-width:860px){.svc-body{grid-template-columns:1fr;gap:30px}}
+.row{display:grid;grid-template-columns:1fr auto auto;gap:24px;align-items:center;padding:24px 0;border-bottom:1px solid var(--line);transition:padding .3s var(--e)}
+
+.row h3{font-size:23px}
+.row p{font-size:14px;color:var(--mute);margin-top:4px}
+.row .d{font-size:13px;color:var(--mute);white-space:nowrap}
+.row .pr{font-family:var(--serif);font-size:20px;color:var(--ink);min-width:60px;text-align:right}
+.row a{font-size:12px;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;color:var(--gold);font-weight:600;grid-column:3}
+.svc-side{position:sticky;top:110px}
+.svc-side .ph{aspect-ratio:4/5}
+.svc-side p{font-size:14px;margin-top:16px}
+/* gallery */
+#work{background:var(--off)}
+.gal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.gal .ph{aspect-ratio:1}
+
+@media(max-width:760px){.gal{grid-template-columns:1fr 1fr}}
+/* about */
+.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:90px;align-items:center}
+.about .ph{aspect-ratio:4/5}
+.about h2{font-size:clamp(36px,4vw,52px);margin:14px 0 24px}
+.about p+p{margin-top:16px}
+.ticks{list-style:none;margin:30px 0 36px;display:grid;grid-template-columns:1fr 1fr;gap:12px 24px;font-size:15px;color:var(--ink)}
+.ticks li:before{content:"";display:inline-block;width:14px;height:1px;background:var(--gold);vertical-align:middle;margin-right:12px}
+@media(max-width:860px){.about{grid-template-columns:1fr;gap:40px}}
+/* booking */
+#book{background:var(--off);border-top:1px solid var(--line)}
+.bk{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:940px){.bk{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);padding:40px}
+.steps{display:flex;margin:-40px -40px 36px;border-bottom:1px solid var(--line)}
+.steps span{flex:1;padding:16px;text-align:center;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);position:relative}
+.steps span.on{color:var(--ink)}
+.steps span.on:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--gold)}
+.lbl{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);font-weight:600;margin:32px 0 14px}
+.lbl:first-of-type{margin-top:0}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.o{border:1px solid var(--line);padding:14px 16px;cursor:pointer;font-size:14px;color:var(--ink);transition:border-color .2s,background .2s;background:#fff;text-align:left;font-family:var(--sans)}
+.o small{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.o:hover{border-color:var(--gold-l)}
+.o.on{border-color:var(--gold);background:var(--gold-s);box-shadow:inset 0 0 0 1px var(--gold)}
+.o.x{opacity:.35;pointer-events:none;text-decoration:line-through}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.days .o{text-align:center;padding:12px 4px}
+.days .o b{display:block;font-family:var(--serif);font-weight:400;font-size:22px}
+.days .o small{text-transform:uppercase;letter-spacing:.1em;font-size:10px}
+.times{grid-template-columns:repeat(auto-fill,minmax(86px,1fr))}
+.times .o{text-align:center;padding:11px 4px;font-size:13px}
+.times p{grid-column:1/-1}
+/* booking wizard */
+.crumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-4px 0 14px;font-size:13px;color:var(--mute);min-height:20px}
+.crumbs button{background:none;border:0;font:inherit;color:var(--gold);cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px}
+.crumbs span.sep{color:var(--line)}
+.wq{font-family:var(--serif);font-size:24px;color:var(--ink);margin-bottom:16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.tile{position:relative;text-align:left;border:1px solid var(--line);background:#fff;padding:22px 20px;cursor:pointer;font-family:var(--sans);transition:border-color .25s,transform .25s,box-shadow .25s;}
+.tile:hover{border-color:var(--gold)}
+.tile b{display:block;font-family:var(--serif);font-weight:400;font-size:22px;color:var(--ink);margin-bottom:4px}
+.tile span{font-size:13px;color:var(--mute);line-height:1.5;display:block}
+.tile .meta{margin-top:14px;font-size:12px;letter-spacing:.08em;color:var(--ink)}
+.tile.soon{opacity:.55}
+.tile .badge{position:absolute;top:12px;right:12px;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;padding:4px 8px;background:var(--gold);color:#fff;font-weight:600}
+.tile .badge.grey{background:var(--line);color:var(--mute)}
+.tile.rec{border-color:var(--gold);background:linear-gradient(180deg,#fff,var(--gold-s))}
+.tile.big{padding:30px 24px}
+.tile .ic{font-family:var(--serif);font-size:30px;color:var(--gold);line-height:1;margin-bottom:14px;display:block}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}}
+
+.sizes{display:flex;gap:8px;flex-wrap:wrap}
+.sizes .o{min-width:64px;text-align:center}
+.chosen{display:flex;justify-content:space-between;align-items:center;gap:14px;border:1px solid var(--gold);background:var(--gold-s);padding:18px 20px}
+.chosen b{font-family:var(--serif);font-weight:400;font-size:22px;color:var(--ink);display:block}
+.chosen small{color:var(--mute);font-size:13px}
+.chosen button{background:#fff;border:1px solid var(--line);padding:8px 14px;cursor:pointer;font:13px var(--sans)}
+.ptabs{display:flex;gap:0;border-bottom:1px solid var(--line);margin-bottom:20px;overflow-x:auto}.ptabs button{background:none;border:0;padding:12px 18px;font:500 13px var(--sans);color:var(--mute);cursor:pointer;position:relative;white-space:nowrap}.ptabs button.on{color:var(--ink)}.ptabs button.on:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--gold)}.ptabs i{font-style:normal;color:var(--gold);font-size:12px}.hint{font-size:13px;color:var(--mute);margin:-8px 0 14px}.tile.picked{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold);background:var(--gold-s)}.tile .meta a{color:var(--gold);font-weight:600}
+.locked{opacity:.35;pointer-events:none;transition:opacity .4s}
+.callnote{font-size:14px;margin-top:6px;padding:14px 16px;background:var(--gold-s);border-left:2px solid var(--gold);color:var(--ink)}
+.callnote a,.err a{color:var(--gold);font-weight:600}
+#nzclock{font-variant-numeric:tabular-nums}
+.empty{font-size:14px;color:var(--mute)}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.f2{grid-template-columns:1fr}}
+input,textarea{width:100%;border:1px solid var(--line);padding:14px 16px;font:15px var(--sans);color:var(--ink);background:#fff;outline:none;transition:border-color .2s}
+input:focus,textarea:focus{border-color:var(--gold)}
+textarea{margin-top:10px;resize:vertical}
+.err{color:#a5553f;font-size:13px;margin-top:14px;display:none}
+.sum{position:sticky;top:100px;background:#fff;border:1px solid var(--line)}
+.sum .hd{padding:26px 30px;border-bottom:1px solid var(--line)}
+.sum .hd h3{font-size:24px;margin-top:6px}
+.sum dl{padding:10px 30px}
+.sum dl div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.sum dl div:last-child{border:0}
+.sum dt{color:var(--mute)}.sum dd{color:var(--ink);text-align:right}
+.sum .ft{padding:20px 30px 30px}
+.sum .btn{width:100%;justify-content:center}
+.sum .note{font-size:12px;color:var(--mute);margin-top:14px;text-align:center}
+.ok{display:none;padding:30px;text-align:center}
+.ok h3{font-size:28px;margin:14px 0 8px}
+.ok .ring{width:54px;height:54px;border-radius:50%;border:1px solid var(--gold);display:grid;place-items:center;margin:auto;color:var(--gold);font-size:22px}
+/* faq + visit */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:80px}
+@media(max-width:860px){.two{grid-template-columns:1fr;gap:50px}}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:22px 0;font-family:var(--serif);font-size:21px;color:var(--ink);display:flex;justify-content:space-between}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font-family:var(--sans);color:var(--gold);transition:transform .3s}
+details[open] summary:after{transform:rotate(45deg)}
+details p{padding:0 0 22px;font-size:15px;max-width:520px}
+.hours{list-style:none;margin:20px 0 30px}
+.hours li{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
+.hours li.t{color:var(--ink);font-weight:600}
+.vis h3{font-size:24px;margin-bottom:6px}
+.vis address{font-style:normal;margin-bottom:24px}
+/* footer */
+footer{background:var(--ink);color:#bdb4a3;padding:70px 0 40px;font-size:14px}
+footer .wrap{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px}
+footer .logo{align-items:flex-start}
+footer .logo b{color:#fff}
+footer h4{color:#fff;font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;margin-bottom:14px}
+footer a{text-decoration:none;display:block;margin-bottom:6px}footer a:hover{color:var(--gold-l)}
+.legal{border-top:1px solid #34302a;margin-top:50px;padding-top:24px;font-size:12px;grid-column:1/-1}
+@media(max-width:760px){footer .wrap{grid-template-columns:1fr 1fr}}
+.mbook{display:none}
+@media(max-width:760px){.mbook{display:block;position:fixed;left:16px;right:16px;bottom:52px;z-index:30;text-align:center}.mbook .btn{width:100%;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.2)}}
+@media print{nav,.top,.mbook,.btn{display:none!important}section{padding:40px 0}.fade{opacity:1;transform:none}.hero{min-height:auto}}
+/* logo, icons, accents */
+.logo{flex-direction:row;gap:12px}.logo span{display:flex;flex-direction:column;align-items:center}
+.mono{width:34px;height:34px;color:var(--gold);flex:none}footer .mono{color:var(--gold-l)}footer .logo span{align-items:flex-start}
+.ti{width:22px;height:22px;fill:none;stroke:var(--gold);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;display:block;margin:0 auto 10px}
+.tile .ic{width:34px;height:34px;color:var(--gold)}.tile .ic svg{width:100%;height:100%}
+#book{background:var(--ink);border-top:0;position:relative}
+#book .sh h2{color:#fff}#book .sh p{color:#bdb4a3}#book .kicker{color:var(--gold-l)}
+#book .card,#book .sum{border-color:#3a352d}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips .o{padding:11px 14px}.chips .o small{display:block}.opt{font-weight:400;letter-spacing:.08em;color:var(--mute);text-transform:none;margin-left:6px}
+.times .o.call{color:var(--mute);background:var(--off)}.times .o small{font-size:10px;letter-spacing:.04em;color:var(--gold);margin-top:2px}
+.pop{position:fixed;inset:0;background:rgba(28,26,23,.55);display:none;place-items:center;z-index:50;padding:20px}.pop.show{display:grid}
+.tos{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:14px}.tos input{width:auto;margin:0}.tos a{color:#a8853f}
+#manage .mg{max-width:560px;margin:0 auto;text-align:center}.mgp{color:#6b645a}.mcard{margin-top:18px;padding:20px;border:1px solid #e6dcc6;border-radius:14px;background:rgba(255,255,255,.7);text-align:left}.mcard span{float:right;color:#a8853f;font-size:13px}.tl{padding-left:18px;line-height:1.6;margin:10px 0 18px}
+.popc{background:#fff;max-width:380px;width:100%;padding:34px 30px;text-align:center;display:flex;flex-direction:column;gap:12px}.popc h3{font-size:28px}.popc p{font-size:15px}.popc .btn{justify-content:center}
+.links .btn{color:#fff;background:var(--gold);border-color:var(--gold)}.links .btn:hover{background:var(--ink);border-color:var(--ink)}
+body{background:#fbf8f2}
+.bgfx{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.bgfx i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;animation:drift 28s ease-in-out infinite alternate}
+.bgfx i:nth-child(1){width:520px;height:520px;background:#f1dfb8;top:-140px;left:-120px}
+.bgfx i:nth-child(2){width:460px;height:460px;background:#f6d9d3;top:35%;right:-160px;animation-delay:-9s}
+.bgfx i:nth-child(3){width:420px;height:420px;background:#efe3cc;bottom:-160px;left:30%;animation-delay:-17s}
+@keyframes drift{to{transform:translate(60px,40px) scale(1.12)}}
+nav{background:rgba(251,248,242,.72);backdrop-filter:blur(16px) saturate(1.2)}
+.hero .copy{background:rgba(255,255,255,.45);backdrop-filter:blur(8px)}
+#services,#about,#faq{background:transparent}#work{background:rgba(255,255,255,.5);backdrop-filter:blur(10px)}
+.trust{background:rgba(255,255,255,.55);backdrop-filter:blur(10px)}
+.card,.sum{background:rgba(255,255,255,.92);backdrop-filter:blur(12px)}
+.row{border-color:rgba(168,133,63,.18)}
+.marq{overflow:hidden;background:var(--ink);color:var(--gold-l);font-family:var(--serif);font-size:20px;letter-spacing:.06em;white-space:nowrap;padding:16px 0}
+.marq div{display:inline-block;animation:mq 40s linear infinite}.marq span{margin:0 26px}.marq b{color:#6d6250;font-weight:400}
+@keyframes mq{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.bgfx i,.marq div{animation:none}}
+@media(max-width:760px){html{-webkit-text-size-adjust:100%}input,select,textarea{font-size:16px!important}section{padding:64px 0}.wrap{padding-left:18px;padding-right:18px}h1{font-size:clamp(38px,11vw,56px)!important}h2{font-size:clamp(28px,8vw,40px)!important}.top{font-size:11px}.top span:not(:last-child){display:none}.links a[href="#manage"]{display:inline-block!important;font-size:13px}.btn{min-height:46px}.days{overflow-x:auto;flex-wrap:nowrap!important;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory}.days>*{scroll-snap-align:start;flex:0 0 auto}.times{grid-template-columns:repeat(3,1fr)!important}.times>*{min-height:44px}.popc{width:100%;max-height:85vh;overflow:auto}.sum{position:static!important}body{padding-bottom:90px}footer .wrap{grid-template-columns:1fr!important}.tos{font-size:15px}.tos input{width:22px;height:22px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.fade{opacity:1;transform:none}}
+</style></head><body><div class="bgfx" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<div class="top"><span id="nzclock"></span> &nbsp;·&nbsp; Open 7 days at Dress Smart Onehunga &nbsp;·&nbsp; Dress Smart gift cards accepted &nbsp;·&nbsp; <a href="tel:096368105">09 636 8105</a></div>
+
+<nav id="nav"><div class="wrap">
+<div class="links"><a href="#services">Services</a><a href="#work">Our work</a><a href="#about">About</a></div>
+<a class="logo" href="#"><svg class="mono" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="60" cy="60" r="44" stroke-width="2"/><circle cx="60" cy="60" r="38" stroke-width="1"/><path d="M40 38 L60 84 L80 38" stroke-width="4" stroke-linejoin="round"/></g><path d="M60 20l5 7-5 7-5-7z" fill="currentColor"/></svg><span><b>VINA</b><small>NAIL STUDIO</small></span></a>
+<div class="links"><a href="#visit">Visit</a><a href="#faq">FAQ</a><a href="#manage">My booking</a><a class="btn" href="#book">Book now</a></div>
+</div></nav>
+
+<header class="hero">
+<div class="copy">
+<span class="status" id="status"><i></i><span></span></span>
+<h1 class="fade">Beautiful nails,<br><i>done properly.</i></h1>
+<p class="fade">Acrylics, gel, SNS dipping powder, spa pedicures and lashes at Dress Smart Onehunga. Choose your service and book a time in under a minute.</p>
+<div class="ctas fade"><a class="btn gold" href="#book">Book an appointment</a><a class="btn line" href="#services">View services</a></div>
+<div class="meta fade"><div><b>Where</b>Shop P2, Dress Smart, 151 Arthur St</div><div><b>Call</b><a href="tel:096368105">09 636 8105</a></div></div>
+</div>
+<div class="pics">
+<div class="ph" data-src="images/d8ee542e.jpg" data-label="Hero photo · nails close up"></div>
+<div class="ph vid"><video autoplay muted loop playsinline preload="auto" poster="images/ec8735f1.jpeg" src="images/salon.mp4"></video></div>
+<div class="ph" data-src="images/6be44d83.jpeg" data-label="Photo · lashes"></div>
+</div>
+</header>
+
+<div class="marq"><div><span>Gel X</span><b>✦</b><span>Acrylic</span><b>✦</b><span>SNS dipping</span><b>✦</b><span>Spa pedicures</span><b>✦</b><span>Lash extensions</span><b>✦</b><span>Brow lamination</span><b>✦</b><span>Nail art</span><b>✦</b><span>Gel X</span><b>✦</b><span>Acrylic</span><b>✦</b><span>SNS dipping</span><b>✦</b><span>Spa pedicures</span><b>✦</b><span>Lash extensions</span><b>✦</b><span>Brow lamination</span><b>✦</b><span>Nail art</span><b>✦</b><span>Gel X</span><b>✦</b><span>Acrylic</span><b>✦</b><span>SNS dipping</span><b>✦</b><span>Spa pedicures</span><b>✦</b><span>Lash extensions</span><b>✦</b><span>Brow lamination</span><b>✦</b><span>Nail art</span><b>✦</b><span>Gel X</span><b>✦</b><span>Acrylic</span><b>✦</b><span>SNS dipping</span><b>✦</b><span>Spa pedicures</span><b>✦</b><span>Lash extensions</span><b>✦</b><span>Brow lamination</span><b>✦</b><span>Nail art</span><b>✦</b></div></div>
+<div class="trust"><div class="wrap">
+<div><div><svg class="ti" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><b>Open 7 days</b>Late nights Thu & Fri</div></div>
+<div><div><svg class="ti" viewBox="0 0 24 24"><rect x="8" y="10" width="8" height="11" rx="2"/><path d="M10 10V7h4v3M10.5 7V3h3v4"/></svg><b>Gelish · CND · OPI</b>Trusted gel brands</div></div>
+<div><div><svg class="ti" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg><b>SNS dipping</b>Kind to natural nails</div></div>
+<div><div><svg class="ti" viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="1"/><path d="M4 13h16M12 9v11M12 9c-2-4-6-3-5 0M12 9c2-4 6-3 5 0"/></svg><b>Gift cards</b>Dress Smart cards accepted</div></div>
+</div></div>
+
+<section id="services"><div class="wrap">
+<div class="sh fade"><div><div class="kicker">Services</div><h2>Our menu</h2></div><p>Prices are a guide. Your technician will confirm the final price before starting, including any nail art or removal.</p></div>
+<div class="svc-tabs" id="tabs"></div>
+<div class="svc-body"><div id="rows"></div>
+<aside class="svc-side fade"><div class="ph" id="sideph" data-label="Photo for this category"></div><p id="sidetx"></p></aside></div>
+</div></section>
+
+<section id="book"><div class="wrap">
+<div class="sh fade"><div><div class="kicker">Online booking</div><h2>Book an appointment</h2></div><p>Choose a service, a day and a time. We'll text you to confirm.</p></div>
+<div class="bk">
+<div class="card">
+<div class="steps" id="steps"><span class="on">Service</span><span>Time</span><span>Details</span></div>
+<div class="lbl">Service</div><div class="crumbs" id="crumbs"></div><div id="wiz"></div>
+
+<div class="lbl">Day</div><div class="days" id="days"></div>
+<div class="lbl">Time</div><div class="opts times" id="slots"></div>
+<div class="lbl">Your details</div>
+<div class="f2"><input id="name" placeholder="Full name" autocomplete="name"><input id="phone" placeholder="Mobile number" inputmode="tel" autocomplete="tel"></div>
+<input id="email" placeholder="Email" type="email" style="margin-top:10px" autocomplete="email">
+<textarea id="notes" rows="3" placeholder="Anything we should know? Nail art ideas, removal, allergies"></textarea>
+<label class="tos"><input type="checkbox" id="tos"> I agree to the <a href="#" onclick="event.preventDefault();$('terms').classList.add('show')">booking terms</a></label>
+<div class="err" id="err"></div>
+</div>
+<aside class="sum"><div id="sumv">
+<div class="hd"><div class="kicker">Your booking</div><h3>Vina Nail Studio</h3></div>
+<dl><div><dt>Services</dt><dd id="sSvc">Not chosen</dd></div><div><dt>Date</dt><dd id="sDate">—</dd></div><div><dt>Time</dt><dd id="sTime">—</dd></div><div><dt>Duration</dt><dd id="sDur">—</dd></div><div><dt>Price</dt><dd id="sPrice">—</dd></div></dl>
+<div class="ft"><button class="btn gold" onclick="book()">Request booking</button><div class="note">No payment needed now. Please give 24 hours' notice to change or cancel.</div></div></div>
+<div class="ok" id="ok"><div class="ring">✓</div><h3>Request sent</h3><p id="okmsg"></p><button class="btn line" style="margin-top:20px" onclick="resetB()">Make another booking</button></div>
+</aside></div></div></section>
+<section id="manage"><div class="wrap"><div class="mg fade"><div class="kicker">Manage booking</div><h2>View or cancel</h2><p class="mgp">Enter the booking code from your confirmation and your mobile number.</p>
+<div class="f2"><input id="mCode" placeholder="Booking code" inputmode="numeric"><input id="mPhone" placeholder="Mobile number" inputmode="tel"></div>
+<button class="btn gold" style="margin-top:12px" onclick="findB()">Find my booking</button><div id="mOut"></div></div></div></section>
+<div class="pop" id="terms" onclick="if(event.target===this)this.classList.remove('show')"><div class="popc" style="text-align:left;max-width:520px"><h3>Booking terms</h3><ul class="tl">
+<li>Your booking is a request until we confirm it by text.</li>
+<li>Please give at least 24 hours' notice to cancel or change. Cancel online up to 24 hours before, or call 09 636 8105.</li>
+<li>Prices shown are a guide. Removal, nail art and extra length may change the final price.</li>
+<li>Please arrive on time. If you are more than 15 minutes late we may need to shorten or move your appointment.</li>
+<li>Tell us about any allergies. Lash and nail products can contain acrylates.</li>
+<li>New lash sets have a 5-day guarantee for fixes.</li></ul>
+<button class="btn line" onclick="$('terms').classList.remove('show')">Close</button></div></div>
+<section id="work"><div class="wrap">
+<div class="sh fade"><div><div class="kicker">Our work</div><h2>Recent sets</h2></div><a class="btn line" href="https://www.instagram.com/vinanailstudio/">Follow @vinanailstudio</a></div>
+<div class="gal fade">
+<div class="ph" data-src="images/2929a1ef.jpg" data-label="Work photo 1"></div><div class="ph" data-src="images/b19667d4.jpg" data-label="Work photo 2"></div><div class="ph" data-src="images/506a5779.jpg" data-label="Work photo 3"></div>
+<div class="ph" data-src="images/9cc45a9b.jpg" data-label="Work photo 4"></div><div class="ph" data-src="images/ec8735f1.jpeg" data-label="Work photo 5"></div><div class="ph" data-src="images/4663c8ae.jpg" data-label="Work photo 6"></div><div class="ph" data-src="images/1457a137.jpg" data-label="Work photo 7"></div><div class="ph" data-src="images/cd002626.jpg" data-label="Work photo 8"></div><div class="ph" data-src="images/a9e85b58.jpg" data-label="Work photo 9"></div><div class="ph" data-src="images/20459528.jpg" data-label="Work photo 10"></div>
+</div></div></section>
+
+<section id="about"><div class="wrap about">
+<div class="ph fade" data-src="images/20459528.jpg" data-label="Photo · team or studio"></div>
+<div class="fade"><div class="kicker">About the studio</div><h2>A neighbourhood salon with a careful finish</h2>
+<p>Vina Nail Studio is inside Dress Smart on Arthur Street, Onehunga. We do full sets and refills in acrylic, long-wearing gel colour from Gelish, CND Shellac and OPI, and SNS dipping powder for clients who want strength without harsh products.</p>
+<p>We also offer spa manicures and pedicures, lash lifts, lash extensions, tinting and waxing, so you can sort everything in one visit.</p>
+<ul class="ticks"><li>Acrylic & SNS</li><li>Gel manicures</li><li>Spa pedicures</li><li>Lash lifts & extensions</li><li>Tinting & waxing</li><li>Gift cards accepted</li></ul>
+<a class="btn" href="#book">Book your visit</a></div>
+</div></section>
+
+
+<section id="faq"><div class="wrap two">
+<div class="fade"><div class="kicker">Good to know</div><h2 style="font-size:clamp(34px,3.8vw,50px);margin:14px 0 26px">Questions</h2>
+<details open><summary>Do I need to book?</summary><p>Booking guarantees your time. Walk-ins are welcome when a technician is free.</p></details>
+<details><summary>How long does SNS last?</summary><p>Usually two to three weeks, depending on nail growth and care.</p></details>
+<details><summary>Can you remove my old set?</summary><p>Yes. Mention it in your booking notes so we allow extra time.</p></details>
+<details><summary>What's your cancellation policy?</summary><p>Please give at least 24 hours' notice by calling 09 636 8105.</p></details>
+<details><summary>Do you accept gift cards?</summary><p>Yes, we accept Dress Smart gift cards.</p></details>
+</div>
+<div class="vis fade" id="visit"><div class="kicker">Visit us</div><h2 style="font-size:clamp(34px,3.8vw,50px);margin:14px 0 26px">Find the studio</h2>
+<h3>Dress Smart Onehunga</h3><address>Shop P2, 151 Arthur Street<br>Onehunga, Auckland 1061</address>
+<div class="kicker" style="color:var(--ink)">Opening hours</div><ul class="hours" id="hrs"></ul>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="tel:096368105">Call 09 636 8105</a><a class="btn line" href="https://g.page/dresssmart?share">Get directions</a></div>
+</div></div></section>
+
+<footer><div class="wrap">
+<div><a class="logo" href="#"><svg class="mono" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="60" cy="60" r="44" stroke-width="2"/><circle cx="60" cy="60" r="38" stroke-width="1"/><path d="M40 38 L60 84 L80 38" stroke-width="4" stroke-linejoin="round"/></g><path d="M60 20l5 7-5 7-5-7z" fill="currentColor"/></svg><span><b>VINA</b><small>NAIL STUDIO</small></span></a><p style="margin-top:20px;max-width:300px">Nails, lashes and brows at Dress Smart Onehunga. Open 7 days.</p></div>
+<div><h4>Studio</h4><a href="#services">Services</a><a href="#work">Our work</a><a href="#book">Book online</a><a href="?staff">Staff login</a></div>
+<div><h4>Visit</h4><span>Shop P2, 151 Arthur St<br>Onehunga 1061</span><a href="tel:096368105" style="margin-top:8px">09 636 8105</a></div>
+<div><h4>Follow</h4><a href="https://www.instagram.com/vinanailstudio/">Instagram</a><a href="https://www.facebook.com/vinanailstudio/">Facebook</a></div>
+<div class="legal">© 2026 Vina Nail Studio. All rights reserved.</div>
+</div></footer>
+<div class="pop" id="pop" onclick="if(event.target===this)this.classList.remove('show')"><div class="popc"><h3>Please call us</h3><p id="popwhy"></p><p>To book this time, please call Vina Nail Studio to check availability.</p><a class="btn gold" href="tel:096368105">Call 09 636 8105</a><button class="btn line" onclick="$('pop').classList.remove('show')">Choose another time</button></div></div>
+<div class="mbook"><a class="btn gold" href="#book">Book now</a></div>
+
+<script type="text/plain" id="sharedjs">
+/* ===== Shared data + NZ time helpers (used by index.html and admin.html) =====
+ Tables later: categories, services, staff, opening_hours, customers, bookings
+ booking.status: pending | confirmed | completed | cancelled | no_show
+ Prices/durations are placeholders until the salon confirms them. */
+const categories=[
+{id:"nails",name:"Manicure",photo:"images/9cc45a9b.jpg",blurb:"Real nails or extensions. Gel X is our recommended extension."},
+{id:"spa",name:"Pedicure",photo:"images/cat-spa.jpg",blurb:"Relaxing spa pedicures, finished with regular or gel polish."},
+{id:"lash",name:"Eyelashes",photo:"images/4663c8ae.jpg",blurb:"Lash extensions from classic to mega volume, plus lifts and tinting. 5-day guarantee on new sets."},
+{id:"wax",name:"Waxing & Brows",photo:"images/cat-wax.jpg",blurb:"Women's and men's waxing, tinting and brow lamination."}];
+/* Prices from the salon's printed menu. Durations are estimates until the salon confirms them.
+ price: number | "70–80" range | null (ask in store). from:true shows "From $X". */
+const services=[
+/* Manicure · real nails */
+{id:11,cat:"nails",type:"real",name:"Hard gel (BIAB)",note:"Builder in a bottle, strong overlay on your natural nails",dur:75,price:60},
+{id:12,cat:"nails",type:"real",name:"Gel polish manicure",note:"Shaping, cuticle care, moisturising and gel polish (Shellac). Most popular",dur:45,price:49,rec:true},
+{id:13,cat:"nails",type:"real",name:"Regular manicure",note:"Shaping, cuticle care, moisturising and regular polish",dur:30,price:39},
+{id:22,cat:"nails",type:"real",name:"Diamond manicure",note:"Gel polish manicure with VOESH collagen glove",dur:55,price:75},
+{id:23,cat:"nails",type:"real",name:"Gold manicure (winter only)",note:"Regular polish manicure with paraffin wax treatment",dur:50,price:59},
+{id:18,cat:"nails",type:"real",name:"Mini gel manicure",note:"Quick gel colour refresh",dur:30,price:40},
+{id:19,cat:"nails",type:"real",name:"SNS dipping colour",note:"Dipping powder, healthy natural nails",dur:60,price:60},
+{id:20,cat:"nails",type:"real",name:"Acrylic powder colour",note:"Coloured acrylic overlay",dur:60,price:null},
+/* Manicure · extensions */
+{id:14,cat:"nails",type:"ext",name:"Gel X",note:"Soft gel tip extensions, perfect form and shape, gel colour included",dur:75,price:80,rec:true},
+{id:15,cat:"nails",type:"ext",name:"Acrylic",note:"Acrylic nail extensions, gel polish included",dur:75,price:75},
+{id:16,cat:"nails",type:"ext",name:"Acrylic refill",note:"Infill for existing acrylic, gel polish included",dur:60,price:75},
+{id:17,cat:"nails",type:"ext",name:"Builder gel extensions",note:"Strong, natural-looking builder gel length",dur:75,price:"70–80"},
+{id:21,cat:"nails",type:"ext",name:"SNS dipping with tips",note:"Dipping powder with tips and colour",dur:75,price:80},
+/* Pedicure */
+{id:30,cat:"spa",name:"Regular spa pedicure",note:"Soak, shaping, cuticle care, heel shave if needed, foot massage, regular polish. Free hot stone (women)",dur:30,price:45},
+{id:31,cat:"spa",name:"Gel polish spa pedicure",note:"Everything in Regular, finished with gel polish",dur:40,price:59,rec:true},
+{id:32,cat:"spa",name:"Deluxe spa pedicure",note:"Signature foot spa: leg and foot scrub, cooling gel, foot mask",dur:55,price:69},
+{id:33,cat:"spa",name:"Jelly spa pedicure",note:"Jelly spa foot bath and foot mask. Free hot stone (women)",dur:65,price:75},
+{id:34,cat:"spa",name:"Gold spa pedicure",note:"Gel polish, bath bomb soak and VOESH collagen socks",dur:60,price:89},
+{id:35,cat:"spa",name:"Diamond spa pedicure",note:"Gel polish, scrub, cooling gel, foot mask, bath bomb and VOESH collagen socks",dur:60,price:99},
+{id:36,cat:"spa",name:"Mini gel pedicure",note:"Quick gel colour on toes",dur:30,price:45},
+/* Eyelashes · full sets */
+{id:40,cat:"lash",type:"set",name:"Classic",note:"Natural look, up to 120 lashes, one by one on each natural lash",dur:90,price:75},
+{id:41,cat:"lash",type:"set",name:"Natural volume",note:"Light, fine hand-made 5D fans on each natural lash",dur:105,price:85},
+{id:42,cat:"lash",type:"set",name:"Hybrid",note:"Moderately glamorous, up to 160 lashes, singles mixed with 5D",dur:120,price:100,rec:true},
+{id:43,cat:"lash",type:"set",name:"Glam volume",note:"Medium Russian 10D volume, dense and fluffy",dur:135,price:120},
+{id:44,cat:"lash",type:"set",name:"Mega volume",note:"Thick Russian 10D, total coverage",dur:150,price:169},
+/* Eyelashes · infills */
+{id:45,cat:"lash",type:"infill",name:"Classic infill",note:"Top up for classic sets",dur:60,price:55,from:true},
+{id:46,cat:"lash",type:"infill",name:"Natural volume infill",note:"Top up for natural volume",dur:60,price:65,from:true},
+{id:47,cat:"lash",type:"infill",name:"Hybrid infill",note:"Top up for hybrid sets",dur:75,price:75,from:true},
+{id:48,cat:"lash",type:"infill",name:"Glam volume infill",note:"Top up for glam volume",dur:90,price:100,from:true},
+{id:49,cat:"lash",type:"infill",name:"Mega volume infill",note:"Top up for mega volume",dur:90,price:140,from:true},
+/* Eyelashes · lift & tint */
+{id:50,cat:"lash",type:"lift",name:"Eyelash lift",note:"Wide-eyed look, longer and thicker natural lashes, tinting included",dur:60,price:90},
+{id:51,cat:"lash",type:"lift",name:"Eyelash tint",note:"Darken your natural lashes",dur:20,price:20},
+/* Waxing · women */
+{id:60,cat:"wax",type:"women",name:"Eyebrows",note:"Women's brow wax",dur:15,price:12},
+{id:61,cat:"wax",type:"women",name:"Upper lip",note:"Women's lip wax",dur:10,price:10},
+{id:62,cat:"wax",type:"women",name:"Chin",note:"Women's chin wax",dur:10,price:10},
+{id:63,cat:"wax",type:"women",name:"Full face",note:"Brows, lip, chin and sides",dur:30,price:35},
+{id:64,cat:"wax",type:"women",name:"Underarm",note:"Women's underarm wax",dur:15,price:25},
+{id:65,cat:"wax",type:"women",name:"Half arm",note:"Women's half arm wax",dur:20,price:30},
+{id:66,cat:"wax",type:"women",name:"Full arm",note:"Women's full arm wax",dur:30,price:45},
+{id:67,cat:"wax",type:"women",name:"Half legs",note:"Women's half leg wax",dur:30,price:40},
+{id:68,cat:"wax",type:"women",name:"Full legs",note:"Women's full leg wax",dur:45,price:60},
+{id:69,cat:"wax",type:"women",name:"Bikini line",note:"Women's bikini wax",dur:20,price:30},
+{id:70,cat:"wax",type:"women",name:"Brazilian",note:"Women's Brazilian wax",dur:30,price:60,from:true},
+/* Waxing · men */
+{id:80,cat:"wax",type:"men",name:"Eyebrows",note:"Men's brow wax",dur:15,price:15},
+{id:81,cat:"wax",type:"men",name:"Underarm",note:"Men's underarm wax",dur:15,price:30},
+{id:82,cat:"wax",type:"men",name:"Chest",note:"Men's chest wax",dur:20,price:30},
+{id:83,cat:"wax",type:"men",name:"Shoulders",note:"Men's shoulder wax",dur:20,price:30},
+{id:84,cat:"wax",type:"men",name:"Half arm",note:"Men's half arm wax",dur:20,price:40},
+{id:85,cat:"wax",type:"men",name:"Full arm",note:"Men's full arm wax",dur:30,price:60},
+{id:86,cat:"wax",type:"men",name:"Half legs",note:"Men's half leg wax",dur:30,price:45},
+{id:87,cat:"wax",type:"men",name:"Full legs",note:"Men's full leg wax",dur:45,price:85,from:true},
+{id:88,cat:"wax",type:"men",name:"Full back",note:"Men's back wax",dur:30,price:50,from:true},
+/* Tinting & brows */
+{id:90,cat:"wax",type:"brows",name:"Eyebrow tint",note:"Define and darken your brows",dur:15,price:15},
+{id:91,cat:"wax",type:"brows",name:"Eyelash tint",note:"Darken your natural lashes",dur:20,price:20},
+{id:92,cat:"wax",type:"brows",name:"Brow lamination",note:"Fuller, brushed-up, set brows",dur:60,price:90}];
+const ADDONS="French tips +$10 · Nail art from $5 per finger · More than 2 colours +$5 · Cat eye effect +$10 · Chrome mirror effect +$15 · Removal surcharge applies";
+const PEDI_ADDONS="Gel polish +$10 on Regular, Deluxe or Jelly · Foot & heel balm +$5 · Bath bomb +$5 · Foot scrub +$5 · Removal surcharge applies";
+/* Bookable add-ons per category. only: limit to these service ids */
+const EXTRAS={manicure:[{id:"french",name:"French tips",price:10},{id:"art",name:"Nail art",price:5,from:true,each:"per finger"},{id:"colours",name:"More than 2 colours",price:5},{id:"cateye",name:"Cat eye effect",price:10},{id:"chrome",name:"Chrome mirror effect",price:15}],
+ pedicure:[{id:"gel",name:"Gel polish upgrade",price:10,only:[30,32,33]},{id:"balm",name:"Foot & heel balm",price:5},{id:"bomb",name:"Bath bomb",price:5},{id:"scrub",name:"Foot scrub",price:5},{id:"art",name:"Nail art",price:5,from:true,each:"per toe"},{id:"french",name:"French tips",price:10}],
+ lashes:[{id:"wispy",name:"Wispy lashes",price:20,only:[40,41,42,43,44]},{id:"style",name:"Open, cat or doll eye styling",price:10,only:[40,41,42,43,44]}]};
+const LASH_ADDONS="Wispy +$20 · Open eye, cat eye or doll eye styling +$10. Our lash glue contains acrylates; tell us about any allergies.";
+const staff=[{id:0,name:"Any available"},{id:1,name:"Technician 1"},{id:2,name:"Technician 2"}];
+const hours={0:[9,18],1:[9.5,18],2:[9.5,18],3:[9.5,18],4:[9.5,19],5:[9.5,19],6:[9,18]};
+
+const PHONE="09 636 8105",NOTICE_H=1.5,NZ_TZ="Pacific/Auckland";
+const money=(p,s)=>p==null?"Ask in store":((s&&s.from)?"From $":"$")+p;
+/* ===== Storage: Firebase Realtime Database, falls back to this browser if unreachable ===== */
+const FIREBASE_URL="https://vina-nail-studio-default-rtdb.firebaseio.com";
+let CACHE=JSON.parse(localStorage.vinaBookings||"[]"),REMOTE=false;
+async function initStore(){
+ try{const r=await fetch(FIREBASE_URL+"/bookings.json",{cache:"no-store"});if(!r.ok)throw r.status;
+  const d=await r.json();CACHE=d?Object.values(d):[];REMOTE=true}catch(e){REMOTE=false}
+ return REMOTE}
+const db=()=>CACHE;
+const keyed=a=>Object.fromEntries(a.map(b=>[b.id,b]));
+function saveDb(a){CACHE=a;localStorage.vinaBookings=JSON.stringify(a);
+ if(REMOTE)fetch(FIREBASE_URL+"/bookings.json",{method:"PUT",body:JSON.stringify(keyed(a))}).catch(()=>{})}
+async function addBooking(b){CACHE=[...CACHE,b];localStorage.vinaBookings=JSON.stringify(CACHE);
+ if(REMOTE)try{await fetch(`${FIREBASE_URL}/bookings/${b.id}.json`,{method:"PUT",body:JSON.stringify(b)})}catch(e){}}
+const fmt=h=>{const H=Math.floor(h),m=Math.round(h%1*60);return `${H>12?H-12:H||12}:${String(m).padStart(2,"0")}${H>=12?"pm":"am"}`};
+
+/* Current time in New Zealand, regardless of the visitor's device timezone (handles NZDT/NZST) */
+function nzNow(){
+ const p=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:NZ_TZ,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+ const date=`${p.year}-${p.month}-${p.day}`;
+ return {date,h:+p.hour+ +p.minute/60+ +p.second/3600,wd:wdOf(date)}}
+function addDays(iso,n){const d=new Date(iso+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+function wdOf(iso){return new Date(iso+"T12:00:00Z").getUTCDay()}
+/* Online bookings must be at least 90 minutes away (NZ time) */
+function tooSoon(iso,t){const n=nzNow();
+ if(iso<n.date)return true;
+ if(iso===n.date)return t<n.h+NOTICE_H;
+ if(iso===addDays(n.date,1))return (24-n.h)+t<NOTICE_H;
+ return false}
+function nzClock(el){
+ const f=new Intl.DateTimeFormat("en-NZ",{timeZone:NZ_TZ,weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit",second:"2-digit",hour12:true});
+ const z=new Intl.DateTimeFormat("en-NZ",{timeZone:NZ_TZ,timeZoneName:"short"});
+ const u=()=>{const d=new Date();el.textContent=f.format(d)+" "+(z.formatToParts(d).find(p=>p.type==="timeZoneName")?.value||"NZT")};
+ u();setInterval(u,1000)}
+</script>
+<script type="text/plain" id="sitejs">
+/* DATA MODEL (mirrors future database tables)
+ categories(id,name,blurb,photo)  services(id,category_id,name,note,duration_min,price_nzd|null)
+ staff(id,name)  opening_hours(weekday,open,close)  customers(id,name,phone,email)
+ bookings(id,customer_id,service_id,staff_id,start,end,status,notes,created_at)
+ status: pending | confirmed | completed | cancelled | no_show
+ Prices and durations are placeholders until the salon confirms them. */
+const $=i=>document.getElementById(i);
+const DN=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+let st={svc:null,staff:0,date:null,t:null};
+
+/* photos: load if file exists, otherwise show labelled placeholder */
+function photo(el,src){el.innerHTML="";el.classList.add("empty");if(!src)return;const i=new Image();i.alt="";i.onload=()=>{el.classList.remove("empty");el.appendChild(i)};i.src=src}
+document.querySelectorAll(".ph[data-src]").forEach(el=>photo(el,el.dataset.src));
+document.querySelectorAll(".ph:not([data-src])").forEach(el=>el.classList.add("empty"));
+
+/* open now */
+function status(){const n=nzNow(),[o,c]=hours[n.wd],open=n.h>=o&&n.h<c,s=$("status");
+ s.querySelector("span").textContent=open?`Open now · until ${fmt(c)}`:(n.h<o?`Closed now · opens today at ${fmt(o)}`:`Closed now · opens tomorrow at ${fmt(hours[(n.wd+1)%7][0])}`);
+ s.classList.toggle("closed",!open)}
+status();setInterval(status,30000);nzClock($("nzclock"));
+$("hrs").innerHTML=[1,2,3,4,5,6,0].map(d=>`<li class="${d===nzNow().wd?"t":""}"><span>${DN[d]}</span><span>${fmt(hours[d][0])} – ${fmt(hours[d][1])}</span></li>`).join("");
+
+/* service menu */
+let cat="nails";
+$("tabs").innerHTML=categories.map(c=>`<button data-c="${c.id}" class="${c.id===cat?"on":""}">${c.name}</button>`).join("");
+$("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;cat=b.dataset.c;[...$("tabs").children].forEach(x=>x.classList.toggle("on",x===b));menu()};
+function menu(){const c=categories.find(x=>x.id===cat);
+ $("rows").innerHTML=services.filter(s=>s.cat===cat).map(s=>`<div class="row"><div><h3>${s.name}</h3><p>${s.note}</p></div><span class="d">${s.dur} min</span><span class="pr">${money(s.price,s)}</span><span></span><span></span><a href="#book" data-id="${s.id}">Book</a></div>`).join("");
+ photo($("sideph"),c.photo);$("sideph").dataset.label=c.name+" photo";$("sidetx").textContent=c.blurb}
+$("rows").onclick=e=>{const a=e.target.closest("a[data-id]");if(a)selSvc(+a.dataset.id)};
+menu();
+
+/* booking */
+/* ---- Booking wizard: who → each person picks up to 1 service per category ---- */
+const sv=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const IC={nail:sv(`<path d="M8.5 21V11a3.5 3.5 0 0 1 7 0v10z"/><path d="M10 13.5a2 2 0 0 1 4 0V17h-4z"/><path d="M6.5 21h11"/>`),
+foot:sv(`<path d="M9 21.5c-2.2 0-3.2-2-2.8-5S8.6 10.5 9.4 7.5s3.2-3.2 4-.8-.8 5-.3 8 1.4 6.8-1.7 6.8z"/><circle cx="14.8" cy="4.2" r="1.1"/><circle cx="17" cy="5.8" r=".9"/><circle cx="18.5" cy="8" r=".8"/>`),
+eye:sv(`<path d="M3 13c3-3.6 6-4.8 9-4.8s6 1.2 9 4.8"/><path d="M3 13c3 2.8 6 3.8 9 3.8s6-1 9-3.8"/><circle cx="12" cy="13" r="2.4"/><path d="M6 9.8 4.6 7.6M9 8.6l-.7-2.4M12 8.2V5.6M15 8.6l.7-2.4M18 9.8l1.4-2.2"/>`),
+wax:sv(`<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/><path d="M9.5 15a2.5 2.5 0 0 0 2.5 2.5"/>`),
+one:sv(`<circle cx="12" cy="8" r="3.5"/><path d="M5 20.5c.8-4 3.6-6 7-6s6.2 2 7 6"/>`),
+group:sv(`<circle cx="9" cy="8.5" r="3"/><circle cx="16.5" cy="9.5" r="2.5"/><path d="M3 20c.7-3.6 3-5.5 6-5.5s5.3 1.9 6 5.5M15 14.6c3 0 5 1.6 6 4.6"/>`)};
+const CATS=[
+ {id:"manicure",svc:"nails",name:"Manicure",d:"Real nails or extensions",ic:IC.nail,q:"Real nails or extensions?",add:ADDONS,
+  types:{real:{name:"Real nails",d:"Treatment on your own natural nails"},ext:{name:"Extensions",d:"Add length and shape. Gel X recommended"}}},
+ {id:"pedicure",svc:"spa",name:"Pedicure",d:"Spa pedicures",ic:IC.foot,add:PEDI_ADDONS},
+ {id:"lashes",svc:"lash",name:"Eyelashes",d:"Extensions, infills and lifts",ic:IC.eye,q:"What kind of lash service?",add:LASH_ADDONS,
+  types:{set:{name:"Full set",d:"New lash extensions. 5-day guarantee"},infill:{name:"Infill",d:"Top up your existing extensions"},lift:{name:"Lift & tint",d:"Lift or tint your natural lashes"}}},
+ {id:"waxing",svc:"wax",name:"Waxing & brows",d:"Waxing, tinting and lamination",ic:IC.wax,q:"Choose a treatment type",
+  types:{women:{name:"Women's waxing",d:"Face, body and Brazilian"},men:{name:"Men's waxing",d:"Brows, chest, back and more"},brows:{name:"Tinting & brows",d:"Tinting and brow lamination"}}}];
+const CHAIRS=4; /* people the salon can serve at once. Placeholder: confirm with salon */
+let wz,people,cur,browse;
+function newWz(){wz={mode:null,size:1,sizeOk:false};people=[];cur=0;browse={cat:null,type:null}}
+newWz();
+const curCat=()=>CATS.find(x=>x.id===browse.cat);
+const svcOf=id=>services.find(s=>s.id===id);
+const pSvcs=p=>CATS.filter(c=>p[c.id]).map(c=>svcOf(p[c.id]));
+const pDur=p=>pSvcs(p).reduce((a,s)=>a+s.dur,0);
+const totalDur=()=>people.length?Math.max(...people.map(pDur)):0;
+const nSvc=p=>pSvcs(p).length;
+const needRm=p=>!!(p.manicure||p.pedicure);
+const pExtras=p=>Object.entries(p._x||{}).filter(([c])=>p[c]).flatMap(([c,ids])=>(EXTRAS[c]||[]).filter(x=>ids.includes(x.id)&&(!x.only||x.only.includes(p[c]))));
+const ready=()=>wz.sizeOk&&people.length>0&&people.every(p=>nSvc(p)>0&&(!needRm(p)||p._rm!=null));
+function togX(c,id){const P=people[cur];P._x=P._x||{};const a=P._x[c]=P._x[c]||[];const i=a.indexOf(id);i<0?a.push(id):a.splice(i,1);wiz();sum()}
+function setRm(v){people[cur]._rm=v;wiz();sum()}
+const who=i=>wz.mode==="group"?`Person ${i+1}`:"You";
+function setSize(n){wz.size=n;wz.sizeOk=true;people=[...Array(n)].map((_,i)=>people[i]||{});cur=0;browse={cat:null,type:null};wiz();slots()}
+function go(k){if(k==="start")newWz();else if(k==="cats")browse={cat:null,type:null};else if(k==="type")browse.type=null;wiz();slots()}
+function openCat(id){browse={cat:id,type:null};wiz()}
+function person(i){cur=i;browse={cat:null,type:null};wiz()}
+function removeSvc(e,catId){e.stopPropagation();delete people[cur][catId];if(people[cur]._x)delete people[cur]._x[catId];if(!needRm(people[cur]))delete people[cur]._rm;wiz();slots()}
+function selSvc(id){const s=svcOf(id),c=CATS.find(x=>x.svc===s.cat);
+ if(!wz.sizeOk){wz.mode="single";wz.size=1;wz.sizeOk=true;people=[{}];cur=0}
+ people[cur][c.id]=id;browse={cat:null,type:null};wiz();slots()}
+function wiz(){const w=$("wiz"),c=[];
+ if(wz.mode)c.push(`<button onclick="go('start')">${wz.mode==="single"?"Just me":"Group of "+wz.size}</button>`);
+ if(browse.cat){c.push(`<button onclick="go('cats')">${wz.mode==="group"?who(cur)+" · ":""}${curCat().name}</button>`);
+  if(browse.type)c.push(`<button onclick="go('type')">${curCat().types[browse.type].name}</button>`)}
+ $("crumbs").innerHTML=c.join('<span class="sep">/</span>');
+ document.querySelectorAll("#days,#slots,#book .f2,#email,#notes").forEach(el=>el.classList.toggle("locked",!ready()));
+ if(!wz.mode){w.innerHTML=`<div class="wq">Who is this booking for?</div><div class="tiles">
+  <button class="tile big" onclick="wz.mode='single';setSize(1)"><span class="ic">${IC.one}</span><b>Single</b><span>Just me</span></button>
+  <button class="tile big" onclick="wz.mode='group';wiz()"><span class="ic">${IC.group}</span><b>Group</b><span>Two or more people, booked together</span></button></div>`;return}
+ if(wz.mode==="group"&&!wz.sizeOk){w.innerHTML=`<div class="wq">How many people?</div><div class="sizes">${[...Array(CHAIRS-1)].map((_,i)=>i+2).map(n=>`<button class="o" onclick="setSize(${n})">${n}</button>`).join("")}</div><p class="callnote" style="margin-top:14px">More than ${CHAIRS} people? Please call <a href="tel:096368105">${PHONE}</a>.</p>`;return}
+ const P=people[cur];
+ if(browse.cat){const C=curCat();
+  if(C.types&&!browse.type){w.innerHTML=`<div class="wq">${C.q}</div><div class="tiles">${Object.entries(C.types).map(([k,v])=>`<button class="tile big" onclick="browse.type='${k}';wiz()"><b>${v.name}</b><span>${v.d}</span><div class="meta">${services.filter(s=>s.cat===C.svc&&s.type===k).length} options</div></button>`).join("")}</div>`;return}
+  w.innerHTML=`<div class="wq">Choose one ${C.name.toLowerCase()} service</div><div class="tiles">${services.filter(s=>s.cat===C.svc&&(!C.types||s.type===browse.type)).map(s=>`<button class="tile ${s.rec?"rec":""} ${P[C.id]===s.id?"picked":""}" onclick="selSvc(${s.id})">${P[C.id]===s.id?'<em class="badge">Selected</em>':s.rec?'<em class="badge">Recommended</em>':""}<b>${s.name}</b><span>${s.note}</span><div class="meta">${s.dur} min · ${money(s.price,s)}</div></button>`).join("")}</div>${EXTRAS[C.id]?`<p class="hint" style="margin-top:14px">You can add extras on the next screen.</p>`:""}`;return}
+ const tabs=wz.mode==="group"?`<div class="ptabs">${people.map((p,i)=>`<button class="${i===cur?"on":""}" onclick="person(${i})">Person ${i+1}${nSvc(p)?` <i>✓ ${nSvc(p)}</i>`:""}</button>`).join("")}</div>`:"";
+ const xs=CATS.filter(x=>P[x.id]&&EXTRAS[x.id]).map(x=>{const on=(P._x&&P._x[x.id])||[],list=EXTRAS[x.id].filter(e=>!e.only||e.only.includes(P[x.id]));
+  return list.length?`<div class="lbl" style="margin-top:26px">${x.name} add-ons <span class="opt">optional</span></div><div class="chips">${list.map(e=>`<button class="o ${on.includes(e.id)?"on":""}" onclick="togX('${x.id}','${e.id}')">${e.name}<small>${e.from?"from ":""}+$${e.price}${e.each?" "+e.each:""}</small></button>`).join("")}</div>`:""}).join("");
+ const rm=needRm(P)?`<div class="lbl" style="margin-top:26px">Do you need removal of existing nails or polish?</div><div class="chips"><button class="o ${P._rm===true?"on":""}" onclick="setRm(true)">Yes<small>Price depends on your nails, confirmed in store</small></button><button class="o ${P._rm===false?"on":""}" onclick="setRm(false)">No<small>Nothing to remove</small></button></div>`:"";
+ const next=wz.mode==="group"&&nSvc(P)&&cur<people.length-1?`<button class="btn line" style="margin-top:16px" onclick="person(${cur+1})">Next: Person ${cur+2} →</button>`:"";
+ w.innerHTML=`${tabs}<div class="wq">${wz.mode==="group"?`Person ${cur+1}: what would they like?`:"What would you like?"}</div><p class="hint">Choose up to one from each category.</p><div class="tiles">${CATS.map(x=>{const s=P[x.id]&&svcOf(P[x.id]);
+  return s?`<div class="tile picked" role="button" tabindex="0" onclick="openCat('${x.id}')"><em class="badge">Added</em><span class="ic">${x.ic}</span><b>${x.name}</b><span>${s.name}</span><div class="meta">${s.dur} min · ${money(s.price,s)} · <a href="#" onclick="removeSvc(event,'${x.id}');return false">Remove</a></div></div>`
+  :`<button class="tile" onclick="openCat('${x.id}')"><span class="ic">${x.ic}</span><b>${x.name}</b><span>${x.d}</span><div class="meta">+ Add</div></button>`}).join("")}</div>${xs}${rm}${next}`}
+const nzToday=nzNow().date;
+$("days").innerHTML=[...Array(14)].map((_,i)=>{const iso=addDays(nzToday,i);return `<button class="o ${i?"":"on"}" data-d="${iso}"><small>${i?DN[wdOf(iso)].slice(0,3):"Today"}</small><b>${+iso.slice(8)}</b></button>`}).join("");
+$("days").style.gridTemplateColumns="repeat(7,minmax(0,1fr))";
+st.date=$("days").firstChild.dataset.d;
+const pick=(box,cb)=>$(box).addEventListener("click",e=>{const el=e.target.closest(".o");if(!el)return;$(box).querySelectorAll(".on").forEach(x=>x.classList.remove("on"));el.classList.add("on");cb(el.dataset)});
+pick("days",d=>{st.date=d.d;slots()});
+$("slots").addEventListener("click",e=>{const el=e.target.closest(".o");if(!el)return;
+ if(el.dataset.call){callPop(el.dataset.call);return}
+ $("slots").querySelectorAll(".on").forEach(x=>x.classList.remove("on"));el.classList.add("on");st.t=+el.dataset.t;sum()});
+function callPop(why){$("popwhy").textContent=why==="full"?"That time is fully booked online.":why==="early"?"Times between 9 and 10am are booked by phone.":"That time is less than 90 minutes away.";$("pop").classList.add("show")}
+["name","phone"].forEach(i=>$(i).addEventListener("input",sum));
+/* Slots every 15 min from 9am. Each person holds a place for 1 hour from their start; max PER_HOUR at once. */
+const PER_HOUR=4,STEP=.25,OPEN=9,HOLD=1;
+function usedAt(taken,t){return taken.filter(b=>b.t<=t+1e-9&&t<b.t+HOLD-1e-9).reduce((a,b)=>a+(b.guests||1),0)}
+function isFull(taken,t,need){const pts=[t,...taken.map(b=>b.t).filter(s=>s>t&&s<t+HOLD)];return pts.some(p=>usedAt(taken,p)+need>PER_HOUR)}
+function slots(){st.t=null;const c=hours[wdOf(st.date)][1],dur=(totalDur()||30)/60,need=wz.sizeOk?people.length:1;
+ const taken=db().filter(b=>b.date===st.date&&b.status!=="cancelled");let h="";
+ for(let t=OPEN;t+dur<=c+1e-9;t+=STEP){const why=tooSoon(st.date,t)?"soon":t<10?"early":isFull(taken,t,need)?"full":"";
+  h+=`<button class="o ${why?"call":""}" data-t="${t}" ${why?`data-call="${why}"`:""}>${fmt(t)}${why?`<small>${why==="full"?"Full · call":"Call to book"}</small>`:""}</button>`}
+ $("slots").innerHTML=h||`<p class="empty">No times fit this day. Please choose another day.</p>`;sum()}
+setInterval(()=>{if(st.t==null||tooSoon(st.date,st.t))slots()},60000);
+function priceTotal(){let t=0,from=false,ask=false;
+ people.forEach(p=>{pSvcs(p).forEach(s=>{if(s.price==null)ask=true;else if(typeof s.price==="number")t+=s.price,from=from||!!s.from;else t+=parseInt(s.price),from=true});
+  pExtras(p).forEach(x=>{t+=x.price;if(x.from)from=true});if(p._rm)from=true});
+ return t?`${from||ask?"From ":""}$${t}${ask?" + ask in store":""}`:(ask?"Ask in store":"—")}
+function summaryText(sep){return people.map((p,i)=>(wz.mode==="group"?who(i)+": ":"")+([...pSvcs(p).map(s=>s.name),...pExtras(p).map(x=>"+ "+x.name),...(p._rm?["+ Removal"]:[])].join(", ")||"nothing yet")).join(sep)}
+function sum(){const any=people.some(p=>nSvc(p));
+ $("sSvc").innerHTML=any?summaryText("<br>"):"Not chosen";
+ $("sDate").textContent=new Date(st.date+"T00:00").toLocaleDateString("en-NZ",{weekday:"short",day:"numeric",month:"short"});
+ $("sTime").textContent=st.t==null?"—":fmt(st.t);
+ const d=totalDur();$("sDur").textContent=d?`${d} min${people.length>1?" (served together)":""}`:"—";
+ $("sPrice").textContent=any?priceTotal():"—";
+ const s=[...$("steps").children];s[0].classList.toggle("on",true);s[1].classList.toggle("on",ready()&&st.t!=null);s[2].classList.toggle("on",!!($("name").value&&$("phone").value))}
+function book(){const n=$("name").value.trim(),p=$("phone").value.trim(),e=$("err");
+ const miss=[!ready()&&(people.some(p=>nSvc(p)&&needRm(p)&&p._rm==null)?"an answer to the removal question":wz.mode==="group"?"at least one service for each person":"a service"),st.t==null&&"a time",!n&&"your name",!/^[0-9 +()-]{7,}$/.test(p)&&"a valid mobile number",!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($("email").value.trim())&&"a valid email",!$("tos").checked&&"agreement to the booking terms"].filter(Boolean);
+ if(miss.length){e.style.display="block";e.textContent="Please add "+miss.join(", ")+".";return}
+ if(tooSoon(st.date,st.t)){e.style.display="block";e.innerHTML=`That time is now less than 90 minutes away. Please pick a later time or call <a href="tel:096368105">${PHONE}</a>.`;slots();return}
+ e.style.display="none";
+ const items=people.map((pp,i)=>({person:i+1,services:pSvcs(pp).map(s=>s.id),extras:pExtras(pp).map(x=>x.name),removal:!!pp._rm}));
+ const b={source:"online",guests:people.length,items,id:Date.now(),svc:items[0].services[0],staff:0,date:st.date,t:st.t,dur:totalDur()/60,name:n,phone:p,email:$("email").value.trim(),notes:$("notes").value.trim(),status:"pending",created:new Date().toISOString()};
+ addBooking(b);
+ $("okmsg").innerHTML=`${summaryText("<br>")}<br>${$("sDate").textContent} at ${fmt(st.t)}. We'll text ${esc(p)} to confirm.<br><br>Your booking code: <b style="font-size:20px;letter-spacing:3px">${code(b)}</b><br><small>Keep this to view or cancel under Manage booking.</small>`;
+ $("sumv").style.display="none";$("ok").style.display="block";slots()}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function resetB(){$("sumv").style.display="";$("ok").style.display="none";["name","phone","email","notes"].forEach(i=>$(i).value="");$("tos").checked=false;go("start")}
+const code=b=>String(b.id).slice(-6);
+const digits=s=>String(s).replace(/\D/g,"");
+let MB=null;
+async function findB(){const c=$("mCode").value.trim(),ph=digits($("mPhone").value),o=$("mOut");await initStore();
+ MB=db().find(b=>code(b)===c&&digits(b.phone)===ph&&ph);
+ if(!MB){o.innerHTML=`<p class="mgp">We couldn't find that booking. Check the code, or call <a href="tel:096368105">${PHONE}</a>.</p>`;return}
+ const d=new Date(MB.date+"T00:00").toLocaleDateString("en-NZ",{weekday:"long",day:"numeric",month:"long"});
+ const n=nzNow(),hrs=(new Date(MB.date+"T00:00Z")-new Date(n.date+"T00:00Z"))/36e5+MB.t-n.h;
+ const svc=(MB.items||[]).map(it=>it.services.map(id=>(svcOf(id)||{}).name).concat(it.extras||[]).filter(Boolean).join(", ")).join("<br>");
+ const st=MB.status==="cancelled"?"Cancelled":MB.status==="confirmed"?"Confirmed":"Waiting for confirmation";
+ const act=MB.status==="cancelled"||hrs<0?"":hrs<24?`<p class="mgp">This booking is less than 24 hours away. Please call <a href="tel:096368105">${PHONE}</a> to cancel.</p>`:`<button class="btn line" onclick="cancelB()">Cancel booking</button>`;
+ o.innerHTML=`<div class="mcard"><b>${esc(MB.name)}</b><span>${st}</span><p>${d} at ${fmt(MB.t)}</p><p>${svc}</p>${act}</div>`}
+async function cancelB(){if(!confirm("Cancel this booking?"))return;MB.status="cancelled";MB.cancelled=new Date().toISOString();
+ localStorage.vinaBookings=JSON.stringify(CACHE);
+ if(REMOTE)try{await fetch(`${FIREBASE_URL}/bookings/${MB.id}.json`,{method:"PATCH",body:JSON.stringify({status:"cancelled",cancelled:MB.cancelled})})}catch(e){}
+ $("mOut").innerHTML=`<div class="mcard"><b>Booking cancelled</b><p>Your time has been released. We hope to see you another time.</p></div>`;slots()}
+wiz();slots();initStore().then(slots);
+
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}}),{threshold:.12});
+document.querySelectorAll(".fade").forEach(el=>io.observe(el));
+addEventListener("scroll",()=>$("nav").classList.toggle("s",scrollY>10),{passive:true});
+</script>
+<script type="text/plain" id="adminsrc">
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vina Nail Studio | Staff bookings</title>
+<style>
+:root{--gold:#a8853f;--gold-s:#f4ecdc;--ink:#1c1a17;--body:#4a453d;--mute:#8b8478;--line:#e9e3d8;--off:#faf8f4;
+--serif:"Didot","Bodoni 72",Georgia,serif;--sans:"Avenir Next","Helvetica Neue",Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:15px/1.5 var(--sans);color:var(--body);background:var(--off);padding-bottom:60px}
+h1,h2,h3{font-family:var(--serif);font-weight:400;color:var(--ink)}
+button,input,select,textarea{font:inherit;color:var(--ink)}
+.btn{padding:10px 18px;background:var(--ink);color:#fff;border:1px solid var(--ink);cursor:pointer;font-size:13px;letter-spacing:.06em}
+.btn:hover{background:var(--gold);border-color:var(--gold)}
+.btn.l{background:#fff;color:var(--ink);border-color:var(--line)}.btn.l:hover{border-color:var(--gold);background:#fff}
+input,select,textarea{width:100%;border:1px solid var(--line);padding:10px 12px;background:#fff;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+header{background:var(--ink);color:#e9dfc9;padding:16px 28px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.logo b{font-family:var(--serif);font-weight:400;font-size:20px;letter-spacing:.3em;color:#fff}
+.logo small{font-size:10px;letter-spacing:.3em;color:#c9a961;margin-left:12px}
+#clock{font-variant-numeric:tabular-nums;font-size:14px}
+header a{color:#e9dfc9;font-size:13px}
+main{max-width:1240px;margin:0 auto;padding:28px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px}
+@media(max-width:980px){main{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);padding:24px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px;grid-column:1/-1}
+.stats div{background:#fff;border:1px solid var(--line);padding:18px}
+.stats b{display:block;font-family:var(--serif);font-size:32px;font-weight:400;color:var(--ink)}
+.stats small{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+@media(max-width:700px){.stats{grid-template-columns:1fr 1fr}}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.bar h2{font-size:26px;margin-right:auto}
+.bar input{width:auto}
+.filters{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.filters button{padding:6px 12px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:12px;text-transform:capitalize}
+.filters button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-weight:600;padding:10px 8px;border-bottom:1px solid var(--line)}
+td{padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
+td b{color:var(--ink);font-weight:600}
+td small{display:block;color:var(--mute);font-size:12px}
+td select{padding:6px 8px;width:auto;font-size:13px}
+.tag{display:inline-block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:2px 6px;border:1px solid var(--line);color:var(--mute);margin-top:4px}
+.s-pending{border-left:3px solid #d2a53c}.s-confirmed{border-left:3px solid #5c9a6b}.s-completed{border-left:3px solid #8b8478}.s-cancelled,.s-no_show{border-left:3px solid #b46b5c;opacity:.6}
+.none{padding:40px;text-align:center;color:var(--mute)}
+.form h3{font-size:24px;margin-bottom:14px}
+.form label{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:12px 0 6px;font-weight:600}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.msg{font-size:13px;margin-top:12px;padding:10px 12px;display:none}
+.msg.err{display:block;background:#f8e9e5;color:#8d4231}.msg.ok{display:block;background:#e7f1e9;color:#335e3e}
+.del{background:none;border:0;color:var(--mute);cursor:pointer;font-size:12px;text-decoration:underline}
+#gate{position:fixed;inset:0;background:var(--off);display:grid;place-items:center;z-index:10}
+#gate .card{width:340px;text-align:center}
+#gate h1{font-size:28px;margin:8px 0 18px}
+#gate p{font-size:12px;color:var(--mute);margin-top:12px}
+.dots{display:flex;justify-content:center;gap:16px;margin:6px 0 22px}.dots i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--gold)}.dots i.f{background:var(--gold)}.dots.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:14px;justify-content:center}.pad button{width:72px;height:72px;border-radius:50%;border:1px solid var(--line);background:#fff;font:400 28px var(--serif);color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.pad button:active{background:var(--gold-s);border-color:var(--gold)}.pad .bk{border:0;background:none;font-size:22px}
+@media print{header,.form,#gate,.filters,.bar input,.bar .btn{display:none!important}main{grid-template-columns:1fr}}
+@media(max-width:700px){input,select,textarea{font-size:16px!important}header{flex-wrap:wrap;gap:8px}table{display:block;overflow-x:auto;white-space:nowrap}.btn,button{min-height:44px}#pin{font-size:20px!important;letter-spacing:6px;text-align:center}}
+</style></head><body>
+
+<div id="gate"><div class="card"><div style="font-size:11px;letter-spacing:.2em;color:var(--gold)">STAFF ONLY</div><h1>Vina Nail Studio</h1>
+<div id="pin" class="dots"><i></i><i></i><i></i><i></i></div><div class="pad">
+<button onclick="pk(1)">1</button><button onclick="pk(2)">2</button><button onclick="pk(3)">3</button><button onclick="pk(4)">4</button><button onclick="pk(5)">5</button><button onclick="pk(6)">6</button><button onclick="pk(7)">7</button><button onclick="pk(8)">8</button><button onclick="pk(9)">9</button><span></span><button onclick="pk(0)">0</button><button class="bk" onclick="pk(-1)" aria-label="Delete">⌫</button></div>
+<div class="msg" id="pinerr"></div><p>Demo PIN: 1234. Tap the numbers or use your keyboard.</p></div></div>
+
+<header><div class="logo"><b>VINA</b><small>STAFF BOOKINGS</small></div><span id="clock"></span><a href="?">View website →</a></header>
+
+<main>
+<div class="stats" id="stats"></div>
+<div class="card">
+<div class="bar"><h2 id="dayTitle">Today</h2>
+<button class="btn l" onclick="move(-1)">←</button><button class="btn l" onclick="goToday()">Today</button><button class="btn l" onclick="move(1)">→</button>
+<input type="date" id="day"><input id="q" placeholder="Search name or phone"></div>
+<div class="filters" id="filters"></div>
+<table><thead><tr><th>Time</th><th>Client</th><th>Service</th><th>Technician</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+</div>
+
+<aside class="card form"><h3>Add a booking</h3>
+<label>Service</label><select id="aSvc"></select>
+<label>Technician</label><select id="aStaff"></select>
+<div class="f2"><div><label>Date</label><input type="date" id="aDate"></div><div><label>Time</label><select id="aTime"></select></div></div>
+<label>Client name</label><input id="aName">
+<label>Mobile</label><input id="aPhone" inputmode="tel">
+<label>Notes</label><textarea id="aNotes" rows="2"></textarea>
+<label>Status</label><select id="aStatus"><option value="confirmed">Confirmed</option><option value="pending">Pending</option></select>
+<button class="btn" style="width:100%;margin-top:16px" onclick="add()">Add booking</button>
+<div class="msg" id="amsg"></div>
+<p style="font-size:12px;color:var(--mute);margin-top:12px">Staff bookings skip the 90-minute rule, for phone and walk-in clients.</p>
+</aside>
+</main>
+
+<script>
+/* ===== Shared data + NZ time helpers (used by index.html and admin.html) =====
+ Tables later: categories, services, staff, opening_hours, customers, bookings
+ booking.status: pending | confirmed | completed | cancelled | no_show
+ Prices/durations are placeholders until the salon confirms them. */
+const categories=[
+{id:"nails",name:"Manicure",photo:"images/9cc45a9b.jpg",blurb:"Real nails or extensions. Gel X is our recommended extension."},
+{id:"spa",name:"Pedicure",photo:"images/cat-spa.jpg",blurb:"Relaxing spa pedicures, finished with regular or gel polish."},
+{id:"lash",name:"Eyelashes",photo:"images/4663c8ae.jpg",blurb:"Lash extensions from classic to mega volume, plus lifts and tinting. 5-day guarantee on new sets."},
+{id:"wax",name:"Waxing & Brows",photo:"images/cat-wax.jpg",blurb:"Women's and men's waxing, tinting and brow lamination."}];
+/* Prices from the salon's printed menu. Durations are estimates until the salon confirms them.
+ price: number | "70–80" range | null (ask in store). from:true shows "From $X". */
+const services=[
+/* Manicure · real nails */
+{id:11,cat:"nails",type:"real",name:"Hard gel (BIAB)",note:"Builder in a bottle, strong overlay on your natural nails",dur:75,price:60},
+{id:12,cat:"nails",type:"real",name:"Gel polish manicure",note:"Shaping, cuticle care, moisturising and gel polish (Shellac). Most popular",dur:45,price:49,rec:true},
+{id:13,cat:"nails",type:"real",name:"Regular manicure",note:"Shaping, cuticle care, moisturising and regular polish",dur:30,price:39},
+{id:22,cat:"nails",type:"real",name:"Diamond manicure",note:"Gel polish manicure with VOESH collagen glove",dur:55,price:75},
+{id:23,cat:"nails",type:"real",name:"Gold manicure (winter only)",note:"Regular polish manicure with paraffin wax treatment",dur:50,price:59},
+{id:18,cat:"nails",type:"real",name:"Mini gel manicure",note:"Quick gel colour refresh",dur:30,price:40},
+{id:19,cat:"nails",type:"real",name:"SNS dipping colour",note:"Dipping powder, healthy natural nails",dur:60,price:60},
+{id:20,cat:"nails",type:"real",name:"Acrylic powder colour",note:"Coloured acrylic overlay",dur:60,price:null},
+/* Manicure · extensions */
+{id:14,cat:"nails",type:"ext",name:"Gel X",note:"Soft gel tip extensions, perfect form and shape, gel colour included",dur:75,price:80,rec:true},
+{id:15,cat:"nails",type:"ext",name:"Acrylic",note:"Acrylic nail extensions, gel polish included",dur:75,price:75},
+{id:16,cat:"nails",type:"ext",name:"Acrylic refill",note:"Infill for existing acrylic, gel polish included",dur:60,price:75},
+{id:17,cat:"nails",type:"ext",name:"Builder gel extensions",note:"Strong, natural-looking builder gel length",dur:75,price:"70–80"},
+{id:21,cat:"nails",type:"ext",name:"SNS dipping with tips",note:"Dipping powder with tips and colour",dur:75,price:80},
+/* Pedicure */
+{id:30,cat:"spa",name:"Regular spa pedicure",note:"Soak, shaping, cuticle care, heel shave if needed, foot massage, regular polish. Free hot stone (women)",dur:30,price:45},
+{id:31,cat:"spa",name:"Gel polish spa pedicure",note:"Everything in Regular, finished with gel polish",dur:40,price:59,rec:true},
+{id:32,cat:"spa",name:"Deluxe spa pedicure",note:"Signature foot spa: leg and foot scrub, cooling gel, foot mask",dur:55,price:69},
+{id:33,cat:"spa",name:"Jelly spa pedicure",note:"Jelly spa foot bath and foot mask. Free hot stone (women)",dur:65,price:75},
+{id:34,cat:"spa",name:"Gold spa pedicure",note:"Gel polish, bath bomb soak and VOESH collagen socks",dur:60,price:89},
+{id:35,cat:"spa",name:"Diamond spa pedicure",note:"Gel polish, scrub, cooling gel, foot mask, bath bomb and VOESH collagen socks",dur:60,price:99},
+{id:36,cat:"spa",name:"Mini gel pedicure",note:"Quick gel colour on toes",dur:30,price:45},
+/* Eyelashes · full sets */
+{id:40,cat:"lash",type:"set",name:"Classic",note:"Natural look, up to 120 lashes, one by one on each natural lash",dur:90,price:75},
+{id:41,cat:"lash",type:"set",name:"Natural volume",note:"Light, fine hand-made 5D fans on each natural lash",dur:105,price:85},
+{id:42,cat:"lash",type:"set",name:"Hybrid",note:"Moderately glamorous, up to 160 lashes, singles mixed with 5D",dur:120,price:100,rec:true},
+{id:43,cat:"lash",type:"set",name:"Glam volume",note:"Medium Russian 10D volume, dense and fluffy",dur:135,price:120},
+{id:44,cat:"lash",type:"set",name:"Mega volume",note:"Thick Russian 10D, total coverage",dur:150,price:169},
+/* Eyelashes · infills */
+{id:45,cat:"lash",type:"infill",name:"Classic infill",note:"Top up for classic sets",dur:60,price:55,from:true},
+{id:46,cat:"lash",type:"infill",name:"Natural volume infill",note:"Top up for natural volume",dur:60,price:65,from:true},
+{id:47,cat:"lash",type:"infill",name:"Hybrid infill",note:"Top up for hybrid sets",dur:75,price:75,from:true},
+{id:48,cat:"lash",type:"infill",name:"Glam volume infill",note:"Top up for glam volume",dur:90,price:100,from:true},
+{id:49,cat:"lash",type:"infill",name:"Mega volume infill",note:"Top up for mega volume",dur:90,price:140,from:true},
+/* Eyelashes · lift & tint */
+{id:50,cat:"lash",type:"lift",name:"Eyelash lift",note:"Wide-eyed look, longer and thicker natural lashes, tinting included",dur:60,price:90},
+{id:51,cat:"lash",type:"lift",name:"Eyelash tint",note:"Darken your natural lashes",dur:20,price:20},
+/* Waxing · women */
+{id:60,cat:"wax",type:"women",name:"Eyebrows",note:"Women's brow wax",dur:15,price:12},
+{id:61,cat:"wax",type:"women",name:"Upper lip",note:"Women's lip wax",dur:10,price:10},
+{id:62,cat:"wax",type:"women",name:"Chin",note:"Women's chin wax",dur:10,price:10},
+{id:63,cat:"wax",type:"women",name:"Full face",note:"Brows, lip, chin and sides",dur:30,price:35},
+{id:64,cat:"wax",type:"women",name:"Underarm",note:"Women's underarm wax",dur:15,price:25},
+{id:65,cat:"wax",type:"women",name:"Half arm",note:"Women's half arm wax",dur:20,price:30},
+{id:66,cat:"wax",type:"women",name:"Full arm",note:"Women's full arm wax",dur:30,price:45},
+{id:67,cat:"wax",type:"women",name:"Half legs",note:"Women's half leg wax",dur:30,price:40},
+{id:68,cat:"wax",type:"women",name:"Full legs",note:"Women's full leg wax",dur:45,price:60},
+{id:69,cat:"wax",type:"women",name:"Bikini line",note:"Women's bikini wax",dur:20,price:30},
+{id:70,cat:"wax",type:"women",name:"Brazilian",note:"Women's Brazilian wax",dur:30,price:60,from:true},
+/* Waxing · men */
+{id:80,cat:"wax",type:"men",name:"Eyebrows",note:"Men's brow wax",dur:15,price:15},
+{id:81,cat:"wax",type:"men",name:"Underarm",note:"Men's underarm wax",dur:15,price:30},
+{id:82,cat:"wax",type:"men",name:"Chest",note:"Men's chest wax",dur:20,price:30},
+{id:83,cat:"wax",type:"men",name:"Shoulders",note:"Men's shoulder wax",dur:20,price:30},
+{id:84,cat:"wax",type:"men",name:"Half arm",note:"Men's half arm wax",dur:20,price:40},
+{id:85,cat:"wax",type:"men",name:"Full arm",note:"Men's full arm wax",dur:30,price:60},
+{id:86,cat:"wax",type:"men",name:"Half legs",note:"Men's half leg wax",dur:30,price:45},
+{id:87,cat:"wax",type:"men",name:"Full legs",note:"Men's full leg wax",dur:45,price:85,from:true},
+{id:88,cat:"wax",type:"men",name:"Full back",note:"Men's back wax",dur:30,price:50,from:true},
+/* Tinting & brows */
+{id:90,cat:"wax",type:"brows",name:"Eyebrow tint",note:"Define and darken your brows",dur:15,price:15},
+{id:91,cat:"wax",type:"brows",name:"Eyelash tint",note:"Darken your natural lashes",dur:20,price:20},
+{id:92,cat:"wax",type:"brows",name:"Brow lamination",note:"Fuller, brushed-up, set brows",dur:60,price:90}];
+const ADDONS="French tips +$10 · Nail art from $5 per finger · More than 2 colours +$5 · Cat eye effect +$10 · Chrome mirror effect +$15 · Removal surcharge applies";
+const PEDI_ADDONS="Gel polish +$10 on Regular, Deluxe or Jelly · Foot & heel balm +$5 · Bath bomb +$5 · Foot scrub +$5 · Removal surcharge applies";
+/* Bookable add-ons per category. only: limit to these service ids */
+const EXTRAS={manicure:[{id:"french",name:"French tips",price:10},{id:"art",name:"Nail art",price:5,from:true,each:"per finger"},{id:"colours",name:"More than 2 colours",price:5},{id:"cateye",name:"Cat eye effect",price:10},{id:"chrome",name:"Chrome mirror effect",price:15}],
+ pedicure:[{id:"gel",name:"Gel polish upgrade",price:10,only:[30,32,33]},{id:"balm",name:"Foot & heel balm",price:5},{id:"bomb",name:"Bath bomb",price:5},{id:"scrub",name:"Foot scrub",price:5},{id:"art",name:"Nail art",price:5,from:true,each:"per toe"},{id:"french",name:"French tips",price:10}],
+ lashes:[{id:"wispy",name:"Wispy lashes",price:20,only:[40,41,42,43,44]},{id:"style",name:"Open, cat or doll eye styling",price:10,only:[40,41,42,43,44]}]};
+const LASH_ADDONS="Wispy +$20 · Open eye, cat eye or doll eye styling +$10. Our lash glue contains acrylates; tell us about any allergies.";
+const staff=[{id:0,name:"Any available"},{id:1,name:"Technician 1"},{id:2,name:"Technician 2"}];
+const hours={0:[9,18],1:[9.5,18],2:[9.5,18],3:[9.5,18],4:[9.5,19],5:[9.5,19],6:[9,18]};
+
+const PHONE="09 636 8105",NOTICE_H=1.5,NZ_TZ="Pacific/Auckland";
+const money=(p,s)=>p==null?"Ask in store":((s&&s.from)?"From $":"$")+p;
+/* ===== Storage: Firebase Realtime Database, falls back to this browser if unreachable ===== */
+const FIREBASE_URL="https://vina-nail-studio-default-rtdb.firebaseio.com";
+let CACHE=JSON.parse(localStorage.vinaBookings||"[]"),REMOTE=false;
+async function initStore(){
+ try{const r=await fetch(FIREBASE_URL+"/bookings.json",{cache:"no-store"});if(!r.ok)throw r.status;
+  const d=await r.json();CACHE=d?Object.values(d):[];REMOTE=true}catch(e){REMOTE=false}
+ return REMOTE}
+const db=()=>CACHE;
+const keyed=a=>Object.fromEntries(a.map(b=>[b.id,b]));
+function saveDb(a){CACHE=a;localStorage.vinaBookings=JSON.stringify(a);
+ if(REMOTE)fetch(FIREBASE_URL+"/bookings.json",{method:"PUT",body:JSON.stringify(keyed(a))}).catch(()=>{})}
+async function addBooking(b){CACHE=[...CACHE,b];localStorage.vinaBookings=JSON.stringify(CACHE);
+ if(REMOTE)try{await fetch(`${FIREBASE_URL}/bookings/${b.id}.json`,{method:"PUT",body:JSON.stringify(b)})}catch(e){}}
+const fmt=h=>{const H=Math.floor(h),m=Math.round(h%1*60);return `${H>12?H-12:H||12}:${String(m).padStart(2,"0")}${H>=12?"pm":"am"}`};
+
+/* Current time in New Zealand, regardless of the visitor's device timezone (handles NZDT/NZST) */
+function nzNow(){
+ const p=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:NZ_TZ,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+ const date=`${p.year}-${p.month}-${p.day}`;
+ return {date,h:+p.hour+ +p.minute/60+ +p.second/3600,wd:wdOf(date)}}
+function addDays(iso,n){const d=new Date(iso+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+function wdOf(iso){return new Date(iso+"T12:00:00Z").getUTCDay()}
+/* Online bookings must be at least 90 minutes away (NZ time) */
+function tooSoon(iso,t){const n=nzNow();
+ if(iso<n.date)return true;
+ if(iso===n.date)return t<n.h+NOTICE_H;
+ if(iso===addDays(n.date,1))return (24-n.h)+t<NOTICE_H;
+ return false}
+function nzClock(el){
+ const f=new Intl.DateTimeFormat("en-NZ",{timeZone:NZ_TZ,weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit",second:"2-digit",hour12:true});
+ const z=new Intl.DateTimeFormat("en-NZ",{timeZone:NZ_TZ,timeZoneName:"short"});
+ const u=()=>{const d=new Date();el.textContent=f.format(d)+" "+(z.formatToParts(d).find(p=>p.type==="timeZoneName")?.value||"NZT")};
+ u();setInterval(u,1000)}
+<\/script>
+<script>
+const $=i=>document.getElementById(i),STAT=["pending","confirmed","completed","cancelled","no_show"],SL={pending:"Pending",confirmed:"Confirmed",completed:"Completed",cancelled:"Cancelled",no_show:"No show"};
+let day=nzNow().date,filt="all";
+let PV="";function pk(n){if(n<0)PV=PV.slice(0,-1);else if(PV.length<4)PV+=n;[...$("pin").children].forEach((d,i)=>d.classList.toggle("f",i<PV.length));if(PV.length===4)setTimeout(unlock,150)}
+function unlock(){if(PV==="1234"){sessionStorage.vinaStaff=1;$("gate").remove()}else{$("pinerr").className="msg err";$("pinerr").textContent="Incorrect PIN";$("pin").classList.add("shake");setTimeout(()=>{$("pin").classList.remove("shake");PV="";pk(-1)},400)}}
+document.addEventListener("keydown",e=>{if(!$("gate"))return;if(/^[0-9]$/.test(e.key))pk(+e.key);else if(e.key==="Backspace")pk(-1)});if(sessionStorage.vinaStaff)$("gate").remove();
+nzClock($("clock"));
+
+$("filters").innerHTML=["all",...STAT].map(s=>`<button data-s="${s}" class="${s==="all"?"on":""}">${s==="all"?"All":SL[s]}</button>`).join("");
+$("filters").onclick=e=>{const b=e.target.closest("button");if(!b)return;filt=b.dataset.s;[...$("filters").children].forEach(x=>x.classList.toggle("on",x===b));render()};
+$("day").onchange=()=>{day=$("day").value;render()};$("q").oninput=render;
+const move=n=>{day=addDays(day,n);render()},goToday=()=>{day=nzNow().date;render()};
+const label=iso=>new Date(iso+"T12:00:00Z").toLocaleDateString("en-NZ",{timeZone:"UTC",weekday:"long",day:"numeric",month:"long"});
+
+function render(){$("day").value=day;const t=nzNow().date;
+ $("dayTitle").textContent=day===t?"Today · "+label(day):label(day);
+ const q=$("q").value.trim().toLowerCase(),all=db();
+ let list=q?all.filter(b=>b.name.toLowerCase().includes(q)||b.phone.replace(/\s/g,"").includes(q.replace(/\s/g,""))):all.filter(b=>b.date===day);
+ if(filt!=="all")list=list.filter(b=>b.status===filt);
+ list.sort((a,b)=>a.date.localeCompare(b.date)||a.t-b.t);
+ $("rows").innerHTML=list.length?list.map(b=>{const s=services.find(x=>x.id===b.svc);return `<tr class="s-${b.status}">
+ <td><b>${fmt(b.t)}</b><small>${q?label(b.date):Math.round(b.dur*60)+" min"}</small></td>
+ <td><b>${esc(b.name)}</b><small><a href="tel:${esc(b.phone)}">${esc(b.phone)}</a></small>${b.notes?`<small>“${esc(b.notes)}”</small>`:""}</td>
+ <td>${b.items?b.items.map(it=>(b.items.length>1?`<b>P${it.person}:</b> `:"")+(it.services.map(id=>services.find(x=>x.id===id)?.name||"?").join(", ")+(it.extras&&it.extras.length?" + "+it.extras.join(", "):"")+(it.removal?" + Removal":""))).join("<br>"):(s?s.name:"?")}${b.guests>1?`<br><b>Group of ${b.guests}</b>`:""}<br><span class="tag">${b.source==="staff"?"Added by staff":"Online"}</span></td>
+ <td><select onchange="upd(${b.id},'staff',+this.value)">${staff.map(x=>`<option value="${x.id}" ${x.id===b.staff?"selected":""}>${x.id?x.name:"Unassigned"}</option>`).join("")}</select></td>
+ <td><select onchange="upd(${b.id},'status',this.value)">${STAT.map(x=>`<option value="${x}" ${x===b.status?"selected":""}>${SL[x]}</option>`).join("")}</select></td>
+ <td><button class="del" onclick="del(${b.id})">Delete</button></td></tr>`}).join(""):`<tr><td colspan="6" class="none">No bookings ${q?"match that search":"on this day"}.</td></tr>`;
+ const today=all.filter(b=>b.date===t&&b.status!=="cancelled");
+ $("stats").innerHTML=`<div><b>${today.length}</b><small>Today</small></div><div><b>${all.filter(b=>b.status==="pending"&&b.date>=t).length}</b><small>Awaiting confirmation</small></div><div><b>${all.filter(b=>b.date>t&&b.date<=addDays(t,7)&&b.status!=="cancelled").length}</b><small>Next 7 days</small></div><div><b>${nextUp(today)}</b><small>Next appointment</small></div>`}
+function nextUp(today){const h=nzNow().h,n=today.filter(b=>b.t>=h).sort((a,b)=>a.t-b.t)[0];return n?fmt(n.t):"—"}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function upd(id,k,v){saveDb(db().map(b=>b.id===id?{...b,[k]:v}:b));render()}
+function del(id){if(confirm("Delete this booking? This can't be undone."))saveDb(db().filter(b=>b.id!==id)),render()}
+
+$("aSvc").innerHTML=services.map(s=>`<option value="${s.id}">${s.name} (${s.dur} min)</option>`).join("");
+$("aStaff").innerHTML=staff.map(s=>`<option value="${s.id}">${s.id?s.name:"Unassigned"}</option>`).join("");
+$("aDate").value=nzNow().date;
+function times(){const[o,c]=hours[wdOf($("aDate").value)],d=services.find(s=>s.id==$("aSvc").value).dur/60;let h="";
+ for(let t=o;t+d<=c+1e-9;t+=.25)h+=`<option value="${t}">${fmt(t)}</option>`;$("aTime").innerHTML=h}
+$("aDate").onchange=$("aSvc").onchange=times;times();
+function add(){const m=$("amsg"),n=$("aName").value.trim(),p=$("aPhone").value.trim();
+ if(!n||!p){m.className="msg err";m.textContent="Add the client's name and mobile.";return}
+ const s=services.find(x=>x.id==$("aSvc").value),b={id:Date.now(),svc:s.id,staff:+$("aStaff").value,date:$("aDate").value,t:+$("aTime").value,dur:s.dur/60,name:n,phone:p,email:"",notes:$("aNotes").value.trim(),status:$("aStatus").value,source:"staff",created:new Date().toISOString()};
+ const clash=db().find(x=>x.date===b.date&&x.status!=="cancelled"&&(b.staff===0||x.staff===0||x.staff===b.staff)&&b.t<x.t+x.dur&&x.t<b.t+b.dur);
+ if(clash&&!confirm(`This overlaps ${clash.name} at ${fmt(clash.t)}. Add anyway?`))return;
+ saveDb([...db(),b]);m.className="msg ok";m.textContent=`Added ${n}, ${fmt(b.t)} ${label(b.date)}.`;
+ ["aName","aPhone","aNotes"].forEach(i=>$(i).value="");day=b.date;render()}
+render();initStore().then(render);setInterval(()=>initStore().then(render),30000);
+<\/script></body></html>
+</script>
+<script>(function(){const g=i=>document.getElementById(i).textContent;
+if(location.search==="?staff"){const h=g("adminsrc").split("<\\/script").join("</"+"script");const d=new DOMParser().parseFromString(h,"text/html");document.head.innerHTML=d.head.innerHTML;document.body.className="";document.body.innerHTML=d.body.innerHTML;document.body.querySelectorAll("script").forEach(s=>s.remove());d.querySelectorAll("script").forEach(o=>{const s=document.createElement("script");s.textContent=o.textContent;document.body.appendChild(s)})}
+else[g("sharedjs"),g("sitejs")].forEach(c=>{const s=document.createElement("script");s.textContent=c;document.body.appendChild(s)})})()
+</script></body></html>
