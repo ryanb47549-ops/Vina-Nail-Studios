@@ -478,9 +478,14 @@ u();setInterval(u,1000)}
 Stored at /config in the same database. Overrides the defaults above on both the website and staff dashboard. */
 let CFG={};
 async function loadConfig(tok){try{const r=await fetch(FIREBASE_URL+"/config.json"+(tok?"?auth="+encodeURIComponent(tok):""),{cache:"no-store"});if(!r.ok)return false;CFG=(await r.json())||{};applyConfig();return true}catch(e){return false}}
+/* staff text is shown on the public site, so strip characters that could inject HTML */
+const cleanTxt=v=>typeof v==="string"?v.replace(/[<>"`]/g,"").slice(0,200):v;
 function applyConfig(){const S=CFG.services||{};
-services.forEach(s=>{const o=S[s.id];if(!o)return;["name","note","dur","off"].forEach(k=>{if(o[k]!==undefined)s[k]=o[k]});if(o.price!==undefined)s.price=o.price===""?null:o.price});
-const T=CFG.staff||{};Object.entries(T).forEach(([id,o])=>{id=+id;if(!id||!o)return;let x=staff.find(s=>s.id===id);if(!x){x={id};staff.push(x)}Object.assign(x,o)});
+/* services added by staff (id 1000+) need a valid category */
+Object.entries(S).forEach(([id,o])=>{id=+id;if(!o||!o.custom||services.some(s=>s.id===id)||!categories.some(c=>c.id===o.cat))return;services.push({id,cat:o.cat,type:o.type||undefined,name:"",note:"",dur:30,price:null,custom:true})});
+const C=CFG.categories||{};categories.forEach(c=>{const o=C[c.id];if(!o)return;if(o.name)c.name=cleanTxt(o.name);if(o.blurb!==undefined)c.blurb=cleanTxt(o.blurb)});
+services.forEach(s=>{const o=S[s.id];if(!o)return;["name","note","dur","off","type"].forEach(k=>{if(o[k]!==undefined)s[k]=cleanTxt(o[k])});if(o.price!==undefined)s.price=o.price===""?null:cleanTxt(o.price)});
+const T=CFG.staff||{};Object.entries(T).forEach(([id,o])=>{id=+id;if(!id||!o)return;let x=staff.find(s=>s.id===id);if(!x){x={id};staff.push(x)}Object.assign(x,o,{name:cleanTxt(o.name||x.name||"")})});
 if(CFG.hours)Object.entries(CFG.hours).forEach(([d,v])=>{if(Array.isArray(v)&&v.length===2&&+v[1]>+v[0])hours[d]=[+v[0],+v[1]]})}
 </script>
 <script type="text/plain" id="sitejs">
@@ -505,7 +510,7 @@ status();setInterval(status,30000);nzClock($("nzclock"));
 function renderHrs(){$("hrs").innerHTML=[1,2,3,4,5,6,0].map(d=>`<li class="${d===nzNow().wd?"t":""}"><span>${DN[d]}</span><span>${fmt(hours[d][0])} – ${fmt(hours[d][1])}</span></li>`).join("")}renderHrs();
 /* service menu */
 let cat="nails";
-$("tabs").innerHTML=categories.map(c=>`<button data-c="${c.id}" class="${c.id===cat?"on":""}">${c.name}</button>`).join("");
+function renderTabs(){$("tabs").innerHTML=categories.map(c=>`<button data-c="${c.id}" class="${c.id===cat?"on":""}">${c.name}</button>`).join("")}renderTabs();
 $("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;cat=b.dataset.c;[...$("tabs").children].forEach(x=>x.classList.toggle("on",x===b));menu()};
 function menu(){const c=categories.find(x=>x.id===cat);
 $("rows").innerHTML=services.filter(s=>!s.off&&s.cat===cat).map(s=>`<div class="row"><div><h3>${s.name}</h3><p>${s.note}</p></div><span class="d">${s.dur} min</span><span class="pr">${money(s.price,s)}</span><span></span><span></span><a href="#book" data-id="${s.id}">Book</a></div>`).join("");
@@ -636,7 +641,7 @@ async function cancelB(){if(!confirm("Cancel this booking?"))return;MB.status="c
 localStorage.vinaBookings=JSON.stringify(CACHE);
 if(REMOTE)try{await fetch(`${FIREBASE_URL}/bookings/${MB.id}.json`,{method:"PATCH",body:JSON.stringify({status:"cancelled",cancelled:MB.cancelled})})}catch(e){}
 $("mOut").innerHTML=`<div class="mcard"><b>Booking cancelled</b><p>Your time has been released. We hope to see you another time.</p></div>`;slots()}
-wiz();slots();Promise.all([initStore(),loadConfig()]).then(()=>{menu();wiz();slots();renderHrs();status()});
+wiz();slots();Promise.all([initStore(),loadConfig()]).then(()=>{CATS.forEach(x=>{const k=categories.find(c=>c.id===x.svc);if(k)x.name=k.name});renderTabs();menu();wiz();slots();renderHrs();status()});
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}}),{threshold:.12});
 document.querySelectorAll(".fade").forEach(el=>io.observe(el));
 addEventListener("scroll",()=>$("nav").classList.toggle("s",scrollY>10),{passive:true});
@@ -889,6 +894,10 @@ a.stat:hover{border-color:var(--gold-l)}
 #gate form{text-align:left;margin-top:18px}
 .dots{display:flex;justify-content:center;gap:16px;margin:18px 0 22px}.dots i{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--gold)}.dots i.f{background:var(--gold)}.dots.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .pad{display:grid;grid-template-columns:repeat(3,68px);gap:12px;justify-content:center}.pad button{width:68px;height:68px;border-radius:50%;border:1px solid var(--line);background:#fff;font:500 26px var(--serif);color:var(--ink);cursor:pointer;touch-action:manipulation}.pad button:active{background:var(--gold-s);border-color:var(--gold)}.pad .bk{border:0;background:none;font-size:20px}
+.cg .ev.dr{cursor:grab}.cg .ev.dragging{opacity:.3}.isdrag,.isdrag *{cursor:grabbing!important;user-select:none}
+.ghost{position:fixed;left:0;top:0;z-index:120;pointer-events:none;border-radius:6px;padding:5px 8px;font-size:11.5px;line-height:1.35;overflow:hidden;border-left:3px solid;box-shadow:0 12px 30px rgba(0,0,0,.2);opacity:.95}.ghost small{display:block}
+.ghost .gt{display:block;font-style:normal;font-weight:600;color:var(--ink);margin-bottom:2px}.ghost.bad{outline:2px solid var(--cancelled)}.ghost.bad .gt{color:var(--cancelled)}.cg .col.drop{background-color:#fbf5e8}
+@media(max-width:700px){.toff{grid-template-columns:1fr!important}}
 @media print{.sb,.topb,.tb,.flt,.drawer,.modal,.ov{display:none!important}.main{margin:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </script>
@@ -1016,8 +1025,11 @@ function conflictInfo(date,t,dur,tech,ignore,guests=1){const o=clashes(date,t,du
 const techClash=tech?o.find(x=>x.staff===+tech):null;
 let peak=0;const pts=[t,...o.map(x=>x.t).filter(p=>p>t&&p<t+dur)];pts.forEach(p=>{const u=o.filter(x=>x.t<=p+1e-9&&p<endT(x)-1e-9).reduce((a,x)=>a+(+x.guests||1),0);peak=Math.max(peak,u)});
 const full=peak+guests>CHAIRS;const[oh,ch]=hours[wdOf(date)];const outside=t<oh-1e-9||t+dur>ch+1e-9;
-const tw=tech?staff.find(s=>s.id===+tech):null;const offDay=tw&&Array.isArray(tw.days)&&!tw.days.includes(wdOf(date));
-return{techClash,full,outside,offDay,ok:!techClash&&!full}}
+const tw=tech?staff.find(s=>s.id===+tech):null;const away=!!(tw&&Array.isArray(tw.away)&&tw.away.includes(date));const offDay=away||!!(tw&&Array.isArray(tw.days)&&!tw.days.includes(wdOf(date)));
+const offHrs=!offDay&&!!(tw&&tw.start!=null&&tw.end!=null&&(t<+tw.start-1e-9||t+dur>+tw.end+1e-9));
+return{techClash,full,outside,offDay,away,offHrs,ok:!techClash&&!full}}
+/* plain-English reason a technician is unavailable, or "" */
+function techWarn(ci,tech,date){if(!tech)return"";const n=esc(techName(tech));return ci.away?`${n} has marked ${sd(date)} as time off.`:ci.offDay?`${n} doesn't usually work on ${DN[wdOf(date)]}s.`:ci.offHrs?`That's outside ${n}'s working hours.`:""}
 function toast(m,err){const t=document.createElement("div");t.className="toast"+(err?" e":"");t.textContent=m;$("toasts").appendChild(t);setTimeout(()=>t.remove(),err?6000:3200)}
 function ask(title,msg,ok="Confirm",danger){return new Promise(res=>{$("cbox").innerHTML=`<div class="mh2"><h2>${esc(title)}</h2></div><div class="mb"><p>${msg}</p></div><div class="mf"><button class="btn l" data-a="0">Go back</button><button class="btn ${danger?"d":""}" data-a="1">${esc(ok)}</button></div>`;
 const c=$("confirm");c.classList.add("show");const done=v=>{c.classList.remove("show");c.onclick=null;res(v)};c.onclick=e=>{const b=e.target.closest("[data-a]");if(b)done(b.dataset.a==="1");else if(e.target===c)done(false)};setTimeout(()=>c.querySelector('[data-a="1"]').focus(),50)})}
@@ -1057,7 +1069,7 @@ return `<div class="stats">${st.map(s=>`<a class="stat" href="${s[3]}"><small><i
 <div class="grid2"><div class="stack">
 <div class="card"><div class="hd"><div><h3>Today's schedule</h3><div class="sub">${ld(t)} · open ${fmt(oh)} – ${fmt(ch)}</div></div><a class="btn l sm" href="#/calendar" onclick="S.cal='day';S.date=today()">Open calendar</a></div>
 ${tdA.length?`<div class="tl" id="tl" style="height:${(ch-oh)*48+24}px">${[...Array(Math.floor(ch)-Math.ceil(oh)+1)].map((_,i)=>`<div class="hr" style="position:absolute;left:64px;right:20px;top:${8+(Math.ceil(oh)+i-oh)*48}px;height:0"><span>${fmt(Math.ceil(oh)+i)}</span></div>`).join("")}
-${lanes(tdA).map(({b,l,n:k})=>`<div class="ev e-${b.status}" data-open="${b.id}" style="top:${8+(b.t-oh)*48}px;height:${Math.max(b.dur*48-3,22)}px;left:calc(64px + (100% - 84px)*${l/k});width:calc((100% - 84px)/${k} - 4px)"><b>${fmt(b.t)} ${esc(b.name)}</b> · ${esc(svcText(b,1))} · ${esc(techName(b.staff))}</div>`).join("")}
+${lanes(tdA).map(({b,l,n:k})=>`<div class="ev e-${b.status}${ACTIVE(b.status)&&!isPast(b)?" dr":""}" data-open="${b.id}" style="top:${8+(b.t-oh)*48}px;height:${Math.max(b.dur*48-3,22)}px;left:calc(64px + (100% - 84px)*${l/k});width:calc((100% - 84px)/${k} - 4px)"><b>${fmt(b.t)} ${esc(b.name)}</b> · ${esc(svcText(b,1))} · ${esc(techName(b.staff))}</div>`).join("")}
 ${n>=oh&&n<=ch?`<div class="now" style="top:${8+(n-oh)*48}px"></div>`:""}</div>`:empty("No appointments today","New bookings will appear here.")}</div>
 <div class="card"><div class="hd"><h3>Upcoming appointments</h3><a class="btn l sm" href="#/appointments">View all</a></div>${up.slice(0,8).map(b=>apRow(b,{date:1})).join("")||empty("Nothing coming up")}</div>
 </div><div class="stack">
@@ -1103,18 +1115,18 @@ function gridView(f){const days=S.cal==="day"?[S.date]:[...Array(7)].map((_,i)=>
 let minO=24,maxC=0;days.forEach(d=>{const[o,c]=hours[wdOf(d)];minO=Math.min(minO,Math.floor(o));maxC=Math.max(maxC,Math.ceil(c))});
 const H=maxC-minO,t=today(),n=nowH();let cols=[];
 if(S.cal==="day"){const tl=techs(0);const extra=[...new Set(f.filter(b=>b.date===S.date&&b.staff&&!tl.some(s=>s.id===b.staff)).map(b=>b.staff))];
-cols=[{id:0,name:"Unassigned"},...tl,...extra.map(id=>({id,name:techName(id)}))].map(s=>({h:`${esc(s.name)}<small>${f.filter(b=>b.date===S.date&&b.staff===s.id&&b.status!=="cancelled").length} booked</small>`,list:f.filter(b=>b.date===S.date&&b.staff===s.id),date:S.date,td:false}))}
+cols=[{id:0,name:"Unassigned"},...tl,...extra.map(id=>({id,name:techName(id)}))].map(s=>({h:`${esc(s.name)}<small>${f.filter(b=>b.date===S.date&&b.staff===s.id&&b.status!=="cancelled").length} booked</small>`,list:f.filter(b=>b.date===S.date&&b.staff===s.id),date:S.date,td:false,tech:s.id}))}
 else cols=days.map(d=>({h:`${DS[wdOf(d)]}<small>${+d.slice(8)} ${new Date(d+"T12:00:00Z").toLocaleDateString("en-NZ",{timeZone:"UTC",month:"short"})}</small>`,list:f.filter(b=>b.date===d),date:d,td:d===t}));
 const minW=S.cal==="day"?150:120;
-return `<div class="cal"><div class="cg" style="grid-template-columns:56px repeat(${cols.length},minmax(${minW}px,1fr))">
+return `<div class="cal"><div class="cg" data-min="${minO}" style="grid-template-columns:56px repeat(${cols.length},minmax(${minW}px,1fr))">
 <div class="corner"></div>${cols.map(c=>`<div class="ch ${c.td?"td":""}" ${S.cal==="week"?`data-day="${c.date}" style="cursor:pointer"`:""}>${c.h}</div>`).join("")}
 <div class="tc">${[...Array(H)].map((_,i)=>`<div>${i?fmt(minO+i):""}</div>`).join("")}</div>
-${cols.map(c=>{const[o,cl]=hours[wdOf(c.date)];return `<div class="col" style="height:${H*PX}px" data-slot="${c.date}">
+${cols.map(c=>{const[o,cl]=hours[wdOf(c.date)];return `<div class="col" style="height:${H*PX}px" data-slot="${c.date}" ${c.tech!=null?`data-tech="${c.tech}"`:""}>
 ${o>minO?`<div style="position:absolute;left:0;right:0;top:0;height:${(o-minO)*PX}px;background:repeating-linear-gradient(45deg,#faf7f1,#faf7f1 6px,#f4efe6 6px,#f4efe6 12px)"></div>`:""}
 ${cl<maxC?`<div style="position:absolute;left:0;right:0;top:${(cl-minO)*PX}px;bottom:0;background:repeating-linear-gradient(45deg,#faf7f1,#faf7f1 6px,#f4efe6 6px,#f4efe6 12px)"></div>`:""}
-${lanes(c.list).map(({b,l,n:k})=>`<div class="ev e-${b.status}" data-open="${b.id}" style="top:${(b.t-minO)*PX+1}px;height:${Math.max(b.dur*PX-3,24)}px;left:calc(${l/k*100}% + 3px);width:calc(${100/k}% - 6px)"><b>${fmt(b.t)} ${esc(b.name)}</b><small>${esc(svcText(b,1))}</small>${S.cal==="week"?`<small>${esc(techName(b.staff))}</small>`:`<small>${esc(b.phone)}</small>`}</div>`).join("")}
+${lanes(c.list).map(({b,l,n:k})=>`<div class="ev e-${b.status}${ACTIVE(b.status)&&!isPast(b)?" dr":""}" data-open="${b.id}" style="top:${(b.t-minO)*PX+1}px;height:${Math.max(b.dur*PX-3,24)}px;left:calc(${l/k*100}% + 3px);width:calc(${100/k}% - 6px)"><b>${fmt(b.t)} ${esc(b.name)}</b><small>${esc(svcText(b,1))}</small>${S.cal==="week"?`<small>${esc(techName(b.staff))}</small>`:`<small>${esc(b.phone)}</small>`}</div>`).join("")}
 ${c.date===t&&n>=minO&&n<=maxC?`<div class="now" style="top:${(n-minO)*PX}px"></div>`:""}</div>`}).join("")}</div></div>
-<p class="note" style="margin-top:8px">Tip: click an empty time to start a booking there. Shaded times are outside opening hours.</p>`}
+<p class="note" style="margin-top:8px">Tip: click an empty time to start a booking there. On a computer, drag an appointment to move it${S.cal==="day"?" or change technician":""}. Shaded times are outside opening hours.</p>`}
 function monthView(f){const d=S.date,first=d.slice(0,8)+"01",start=weekStart(first),t=today(),mon=d.slice(5,7);
 let h=DS.slice(1).concat(DS[0]).map(x=>`<div class="mh">${x}</div>`).join("");
 for(let i=0;i<42;i++){const iso=addDays(start,i);if(i===35&&iso.slice(5,7)!==mon)break;const l=f.filter(b=>b.date===iso&&b.status!=="cancelled").sort(sortB);
@@ -1139,34 +1151,70 @@ showDrawer();$("csave").onclick=async()=>{if(!needOnline())return;const v=$("cno
 $("cbook").onclick=()=>{closeDrawer();newBooking({name:c.name,phone:c.phone,email:c.email})}}
 
 /* services */
-VIEWS.services=()=>`<div class="alert i"><div>Changes here update the public booking menu and the times it offers. Prices left blank show as "Ask in store". Hidden services can't be booked online.</div></div>
-${categories.map(c=>`<div class="card" style="margin-bottom:18px;overflow:hidden"><div class="hd"><h3>${esc(c.name)}</h3><span class="sub">${services.filter(s=>s.cat===c.id).length} services</span></div>
+const TYPES={nails:{real:"Real nails",ext:"Extensions"},lash:{set:"Full set",infill:"Infill",lift:"Lift & tint"},wax:{women:"Women's waxing",men:"Men's waxing",brows:"Tinting & brows"}};
+function parsePrice(pr){pr=String(pr||"").trim().replace(/^\$/,"");if(pr==="")return"";if(/^\d+(\.\d{1,2})?$/.test(pr))return +pr;if(/^\d+\s*[–-]\s*\d+$/.test(pr))return pr.replace(/\s*[-–]\s*/,"–");return undefined}
+function cfgSet(path,o){let x=CFG;const p=path.split("/");p.slice(0,-1).forEach(k=>x=x[k]=x[k]||{});const k=p[p.length-1];x[k]=Object.assign(x[k]||{},o);Object.keys(x[k]).forEach(j=>{if(x[k][j]===null)delete x[k][j]})}
+VIEWS.services=()=>`<div class="alert i"><div>Changes here update the public booking menu and the times it offers. Prices left blank show as "Ask in store". Turn off <b>Online</b> to hide a service from customers.</div></div>
+${categories.map(c=>`<div class="card" style="margin-bottom:18px;overflow:hidden"><div class="hd" data-cat="${c.id}" style="flex-wrap:wrap"><div style="display:flex;gap:8px;align-items:center;flex:1;min-width:220px"><input data-k="cname" value="${esc(c.name)}" maxlength="40" aria-label="Category name" style="max-width:260px;font-family:var(--serif);font-size:19px;min-height:38px"><button class="btn l sm" data-catsave disabled>Rename</button></div>
+<span class="sub">${services.filter(s=>s.cat===c.id).length} services</span><button class="btn sm" data-addsvc="${c.id}">Add service</button></div>
 <table class="tbl resp"><thead><tr><th style="width:24%">Service</th><th>Description</th><th style="width:96px">Minutes</th><th style="width:110px">Price ($)</th><th style="width:80px">Online</th><th style="width:80px"></th></tr></thead><tbody>
-${services.filter(s=>s.cat===c.id).map(s=>`<tr data-sid="${s.id}"><td data-l="Service" class="full"><input data-k="name" value="${esc(s.name)}" maxlength="60"></td><td data-l="Description" class="full"><input data-k="note" value="${esc(s.note)}" maxlength="200"></td>
+${services.filter(s=>s.cat===c.id).map(s=>`<tr data-sid="${s.id}"><td data-l="Service" class="full"><input data-k="name" value="${esc(s.name)}" maxlength="60">${TYPES[c.id]&&s.type?`<small>${esc(TYPES[c.id][s.type]||"")}</small>`:""}</td><td data-l="Description" class="full"><input data-k="note" value="${esc(s.note)}" maxlength="200"></td>
 <td data-l="Minutes"><input data-k="dur" type="number" min="5" max="480" step="5" value="${s.dur}" style="max-width:110px"></td><td data-l="Price"><input data-k="price" value="${s.price==null?"":esc(s.price)}" placeholder="Ask" style="max-width:120px"></td>
 <td data-l="Bookable online"><label class="sw"><input type="checkbox" data-k="on" ${s.off?"":"checked"}><span></span></label></td><td><button class="btn sm" data-save disabled>Save</button></td></tr>`).join("")}</tbody></table></div>`).join("")}`;
-AFTER.services=()=>{document.querySelectorAll("tr[data-sid]").forEach(tr=>{const btn=tr.querySelector("[data-save]");tr.addEventListener("input",()=>{tr.classList.add("dirty");btn.disabled=false});tr.addEventListener("change",()=>{tr.classList.add("dirty");btn.disabled=false});
-btn.onclick=async()=>{if(!needOnline())return;const g=k=>tr.querySelector(`[data-k="${k}"]`);const name=g("name").value.trim(),note=g("note").value.trim(),dur=Math.round(+g("dur").value),pr=g("price").value.trim().replace(/^\$/,"");
-if(!name)return toast("Service name can't be empty.",1);if(!(dur>=5&&dur<=480))return toast("Duration must be between 5 and 480 minutes.",1);
-let price;if(pr==="")price="";else if(/^\d+(\.\d{1,2})?$/.test(pr))price=+pr;else if(/^\d+\s*[–-]\s*\d+$/.test(pr))price=pr.replace(/\s*[-–]\s*/,"–");else return toast('Price must be a number, a range like "70–80", or blank.',1);
-const id=+tr.dataset.sid,o={name,note,dur,price,off:!g("on").checked};btn.disabled=true;
-try{await api(`/config/services/${id}`,"PUT",o);CFG.services=CFG.services||{};CFG.services[id]=o;applyConfig();tr.classList.remove("dirty");toast(name+" saved")}catch(e){btn.disabled=false;toast(e.message,1)}}})};
+function addService(cat){const c=categories.find(x=>x.id===cat),T=TYPES[cat];
+$("mbox").innerHTML=`<div class="mh2"><h2>New ${esc(c.name)} service</h2><button class="ib" data-mclose aria-label="Close">${ICO.x}</button></div><div class="mb">
+<div class="fg"><label class="f" for="asName">Service name</label><input id="asName" maxlength="60"></div>
+<div class="fg"><label class="f" for="asNote">Description</label><input id="asNote" maxlength="200" placeholder="Shown to customers under the name"></div>
+${T?`<div class="fg"><label class="f" for="asType">Group on the booking form</label><select id="asType">${Object.entries(T).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("")}</select></div>`:""}
+<div class="g2"><div class="fg"><label class="f" for="asDur">Minutes</label><input id="asDur" type="number" min="5" max="480" step="5" value="30"></div><div class="fg"><label class="f" for="asPrice">Price ($)</label><input id="asPrice" placeholder="Blank = ask in store"></div></div>
+<label style="display:flex;gap:10px;align-items:center"><span class="sw"><input type="checkbox" id="asOn" checked><span></span></span> Bookable online straight away</label><div class="msg" id="asMsg"></div></div>
+<div class="mf"><button class="btn l" data-mclose>Cancel</button><button class="btn g" id="asSave">Add service</button></div>`;
+$("modal").classList.add("show");$("ov").classList.add("show");setTimeout(()=>$("asName").focus(),50);
+$("asSave").onclick=async()=>{const m=$("asMsg"),name=$("asName").value.trim(),dur=Math.round(+$("asDur").value),price=parsePrice($("asPrice").value);
+const err=!name?"Add a service name.":!(dur>=5&&dur<=480)?"Minutes must be between 5 and 480.":price===undefined?'Price must be a number, a range like "70–80", or blank.':services.some(s=>s.cat===cat&&s.name.toLowerCase()===name.toLowerCase())?"There's already a service with that name in this category.":"";
+if(err){m.className="msg err";m.textContent=err;return}if(!needOnline())return;
+const id=Math.max(999,...services.map(s=>s.id))+1,o={custom:true,cat,name,note:$("asNote").value.trim(),dur,price,off:!$("asOn").checked};if(T)o.type=$("asType").value;
+$("asSave").disabled=true;try{await api(`/config/services/${id}`,"PUT",o);cfgSet("services/"+id,o);applyConfig();closeModal();toast(name+" added");render()}catch(e){$("asSave").disabled=false;m.className="msg err";m.textContent=e.message}}}
+AFTER.services=()=>{document.querySelectorAll("[data-addsvc]").forEach(b=>b.onclick=()=>addService(b.dataset.addsvc));
+document.querySelectorAll("[data-cat]").forEach(hd=>{const inp=hd.querySelector('[data-k="cname"]'),btn=hd.querySelector("[data-catsave]");inp.oninput=()=>btn.disabled=!inp.value.trim();
+btn.onclick=async()=>{if(!needOnline())return;const name=inp.value.trim().slice(0,40);if(!name)return;btn.disabled=true;try{await api(`/config/categories/${hd.dataset.cat}`,"PATCH",{name});cfgSet("categories/"+hd.dataset.cat,{name});applyConfig();toast("Category renamed to "+name)}catch(e){btn.disabled=false;toast(e.message,1)}}});
+document.querySelectorAll("tr[data-sid]").forEach(tr=>{const btn=tr.querySelector("[data-save]");const dirty=()=>{tr.classList.add("dirty");btn.disabled=false};tr.addEventListener("input",dirty);tr.addEventListener("change",dirty);
+btn.onclick=async()=>{if(!needOnline())return;const g=k=>tr.querySelector(`[data-k="${k}"]`);const name=g("name").value.trim(),note=g("note").value.trim(),dur=Math.round(+g("dur").value),price=parsePrice(g("price").value);
+if(!name)return toast("Service name can't be empty.",1);if(!(dur>=5&&dur<=480))return toast("Duration must be between 5 and 480 minutes.",1);if(price===undefined)return toast('Price must be a number, a range like "70–80", or blank.',1);
+const id=+tr.dataset.sid,o={name,note,dur,price,off:!g("on").checked};
+if(o.off){const n=B.filter(b=>ACTIVE(b.status)&&!isPast(b)&&svcIds(b).includes(id)).length;if(n&&!await ask("Hide this service?",`${n} upcoming booking${n>1?"s use":" uses"} ${esc(name)}. They stay booked, but customers won't be able to choose it online.`,"Hide service"))return}
+btn.disabled=true;try{await api(`/config/services/${id}`,"PATCH",o);cfgSet("services/"+id,o);applyConfig();tr.classList.remove("dirty");toast(name+" saved")}catch(e){btn.disabled=false;toast(e.message,1)}}})};
 
 /* technicians */
+const HOPT=(sel)=>`<option value="" ${sel==null?"selected":""}>Salon hours</option>`+TOPT(sel==null?-1:+sel);
 VIEWS.technicians=()=>{const t=today(),all=techs(1);
-return `<div class="tb"><span class="note grow">Technicians can be assigned to bookings. Working days are used when checking availability for staff bookings.</span><button class="btn g" id="addTech">Add technician</button></div>
-<div class="card" style="overflow:hidden">${all.length?`<table class="tbl resp"><thead><tr><th>Name</th><th>Today</th><th>Upcoming</th><th>Working days</th><th>Active</th><th></th></tr></thead><tbody>${all.map(s=>{const up=B.filter(b=>b.staff===s.id&&ACTIVE(b.status)&&!isPast(b));const days=Array.isArray(s.days)?s.days:[0,1,2,3,4,5,6];
+const offs=all.flatMap(s=>(Array.isArray(s.away)?s.away:[]).filter(d=>d>=t).map(d=>({s,d}))).sort((a,b)=>a.d.localeCompare(b.d));
+return `<div class="tb"><span class="note grow">Working days, hours and time off are checked whenever staff assign or move a booking.</span><button class="btn g" id="addTech">Add technician</button></div>
+<div class="card" style="overflow:hidden;margin-bottom:20px">${all.length?`<table class="tbl resp"><thead><tr><th>Name</th><th>Today</th><th>Upcoming</th><th>Working days</th><th>Hours</th><th>Active</th><th></th></tr></thead><tbody>${all.map(s=>{const up=B.filter(b=>b.staff===s.id&&ACTIVE(b.status)&&!isPast(b));const days=Array.isArray(s.days)?s.days:[0,1,2,3,4,5,6];
 return `<tr data-tid="${s.id}"><td data-l="Name" class="full"><input data-k="name" value="${esc(s.name)}" maxlength="40"></td><td data-l="Today">${up.filter(b=>b.date===t).length}</td><td data-l="Upcoming"><a href="#/appointments" data-ftech="${s.id}">${up.length}</a></td>
 <td data-l="Working days" class="full"><div class="days7">${[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" value="${d}" ${days.includes(d)?"checked":""}><b>${DS[d].slice(0,2)}</b></label>`).join("")}</div></td>
-<td data-l="Active"><label class="sw"><input type="checkbox" data-k="on" ${s.off?"":"checked"}><span></span></label></td><td><button class="btn sm" data-save disabled>Save</button></td></tr>`}).join("")}</tbody></table>`:empty("No technicians yet","Add your team so you can assign bookings.")}</div>`};
+<td data-l="Hours" class="full"><div style="display:flex;gap:6px;align-items:center"><select data-k="start" style="min-width:110px">${HOPT(s.start)}</select><span class="note">to</span><select data-k="end" style="min-width:110px">${HOPT(s.end)}</select></div></td>
+<td data-l="Active"><label class="sw"><input type="checkbox" data-k="on" ${s.off?"":"checked"}><span></span></label></td><td><button class="btn sm" data-save disabled>Save</button></td></tr>`}).join("")}</tbody></table>`:empty("No technicians yet","Add your team so you can assign bookings.")}</div>
+${all.length?`<div class="card"><div class="hd"><div><h3>Time off</h3><div class="sub">Days a technician can't take bookings</div></div></div><div class="bd">
+<div style="display:grid;grid-template-columns:minmax(160px,1.2fr) 1fr 1fr auto;gap:8px;align-items:end" class="toff"><div><label class="f" for="toTech">Technician</label><select id="toTech">${all.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("")}</select></div>
+<div><label class="f" for="toFrom">From</label><input type="date" id="toFrom" min="${t}" value="${t}"></div><div><label class="f" for="toTo">To</label><input type="date" id="toTo" min="${t}" value="${t}"></div><button class="btn" id="toAdd">Add time off</button></div>
+<div style="margin-top:16px">${offs.length?`<table class="tbl"><tbody>${offs.map(({s,d})=>{const n=B.filter(b=>b.staff===s.id&&b.date===d&&ACTIVE(b.status)).length;return `<tr><td><b>${esc(s.name)}</b></td><td>${sd(d)}</td><td>${n?`<span class="pill p-pending">${n} booking${n>1?"s":""} to reassign</span>`:""}</td><td style="text-align:right"><button class="btn l sm" data-unoff="${s.id}|${d}">Remove</button></td></tr>`}).join("")}</tbody></table>`:'<p class="note">No upcoming time off.</p>'}</div></div></div>`:""}`};
+async function saveAway(id,arr){const s=staff.find(x=>x.id===id);arr=[...new Set(arr)].filter(d=>d>=addDays(today(),-60)).sort();await api(`/config/staff/${id}/away`,"PUT",arr);cfgSet("staff/"+id,{away:arr});s.away=arr}
 AFTER.technicians=()=>{$("addTech").onclick=async()=>{if(!needOnline())return;const name=prompt("Technician's name");if(!name||!name.trim())return;const id=Math.max(0,...staff.map(s=>s.id))+1;const o={name:name.trim().slice(0,40),days:[0,1,2,3,4,5,6],off:false};
-try{await api(`/config/staff/${id}`,"PUT",o);CFG.staff=CFG.staff||{};CFG.staff[id]=o;applyConfig();toast(o.name+" added");render()}catch(e){toast(e.message,1)}};
+try{await api(`/config/staff/${id}`,"PUT",o);cfgSet("staff/"+id,o);applyConfig();toast(o.name+" added");render()}catch(e){toast(e.message,1)}};
 document.querySelectorAll("[data-ftech]").forEach(a=>a.onclick=()=>{S.fTech=a.dataset.ftech;S.cal="list";LR="up"});
+if($("toAdd"))$("toAdd").onclick=async()=>{if(!needOnline())return;const id=+$("toTech").value,a=$("toFrom").value,z=$("toTo").value||a;if(!a)return toast("Choose a date.",1);if(z<a)return toast("The end date is before the start date.",1);
+const ds=[];for(let d=a;d<=z&&ds.length<62;d=addDays(d,1))ds.push(d);const s=staff.find(x=>x.id===id);const hit=B.filter(b=>b.staff===id&&ds.includes(b.date)&&ACTIVE(b.status));
+if(hit.length&&!await ask("Bookings on these days",`${esc(s.name)} has ${hit.length} booking${hit.length>1?"s":""} in this period. They'll stay booked, so remember to reassign them.`,"Add time off"))return;
+try{await saveAway(id,[...(s.away||[]),...ds]);toast("Time off saved");render()}catch(e){toast(e.message,1)}};
+document.querySelectorAll("[data-unoff]").forEach(b=>b.onclick=async()=>{if(!needOnline())return;const[id,d]=b.dataset.unoff.split("|");const s=staff.find(x=>x.id===+id);try{await saveAway(+id,(s.away||[]).filter(x=>x!==d));toast("Time off removed");render()}catch(e){toast(e.message,1)}});
 document.querySelectorAll("tr[data-tid]").forEach(tr=>{const btn=tr.querySelector("[data-save]");const dirty=()=>{tr.classList.add("dirty");btn.disabled=false};tr.addEventListener("input",dirty);tr.addEventListener("change",dirty);
 btn.onclick=async()=>{if(!needOnline())return;const id=+tr.dataset.tid,name=tr.querySelector('[data-k="name"]').value.trim();if(!name)return toast("Name can't be empty.",1);
 const days=[...tr.querySelectorAll(".days7 input:checked")].map(i=>+i.value),off=!tr.querySelector('[data-k="on"]').checked;
+const sv=tr.querySelector('[data-k="start"]').value,ev=tr.querySelector('[data-k="end"]').value;if((sv==="")!==(ev===""))return toast("Set both a start and finish time, or leave both as salon hours.",1);
+const start=sv===""?null:+sv,end=ev===""?null:+ev;if(start!=null&&end<=start+.5)return toast("Finish time must be at least 30 minutes after start.",1);
 if(off){const n=B.filter(b=>b.staff===id&&ACTIVE(b.status)&&!isPast(b)).length;if(n&&!await ask("Deactivate technician?",`${esc(name)} still has ${n} upcoming booking${n>1?"s":""}. They will stay assigned, but ${esc(name)} won't be offered for new bookings.`,"Deactivate",1))return}
-const o={name,days,off};btn.disabled=true;try{await api(`/config/staff/${id}`,"PUT",o);CFG.staff=CFG.staff||{};CFG.staff[id]=o;applyConfig();tr.classList.remove("dirty");toast(name+" saved")}catch(e){btn.disabled=false;toast(e.message,1)}}})};
+const o={name,days,off,start,end};btn.disabled=true;try{await api(`/config/staff/${id}`,"PATCH",o);cfgSet("staff/"+id,o);const s=staff.find(x=>x.id===id);if(s){Object.assign(s,o);if(start==null){delete s.start;delete s.end}}applyConfig();tr.classList.remove("dirty");toast(name+" saved")}catch(e){btn.disabled=false;toast(e.message,1)}}})};
 
 /* availability */
 const TOPT=(sel)=>{let h="";for(let t=6;t<=22;t+=.25)h+=`<option value="${t}" ${Math.abs(t-sel)<1e-9?"selected":""}>${fmt(t)}</option>`;return h};
@@ -1235,8 +1283,8 @@ showDrawer();
 $("saveNotes").onclick=()=>patch(b.id,{staffNotes:$("snotes").value.trim().slice(0,1000)},"Note saved");
 if(live){$("saveTech").onclick=async()=>{const nt=+$("dTech").value;if(nt===b.staff)return;const ci=conflictInfo(b.date,b.t,b.dur,nt,b.id,+b.guests||1);
 if(nt&&ci.techClash){const m=$("techMsg");m.className="msg err";m.textContent=`${techName(nt)} already has ${ci.techClash.name} at ${fmt(ci.techClash.t)}. Choose someone else or move one booking.`;return}
-if(nt&&ci.offDay&&!await ask("Not a working day",`${esc(techName(nt))} doesn't usually work on ${DN[wdOf(b.date)]}s. Assign anyway?`,"Assign"))return;patch(b.id,{staff:nt},"Assigned to "+techName(nt))};
-const fill=()=>{const d=$("rsDate").value;if(!d)return;const[o,c]=hours[wdOf(d)];let h="";for(let t=Math.floor(o*4)/4;t+b.dur<=c+1e-9;t+=.25){const ci=conflictInfo(d,t,b.dur,b.staff,b.id,+b.guests||1);h+=`<option value="${t}" ${!ci.ok?"disabled":""} ${d===b.date&&Math.abs(t-b.t)<1e-9?"selected":""}>${fmt(t)}${ci.techClash?" · technician busy":ci.full?" · full":""}</option>`}$("rsTime").innerHTML=h||'<option value="">No times fit this day</option>'};
+const tw=techWarn(ci,nt,b.date);if(tw&&!await ask("Technician unavailable",tw+" Assign anyway?","Assign"))return;patch(b.id,{staff:nt},"Assigned to "+techName(nt))};
+const fill=()=>{const d=$("rsDate").value;if(!d)return;const[o,c]=hours[wdOf(d)];let h="";for(let t=Math.floor(o*4)/4;t+b.dur<=c+1e-9;t+=.25){const ci=conflictInfo(d,t,b.dur,b.staff,b.id,+b.guests||1);const bad=!ci.ok||ci.offDay||ci.offHrs;h+=`<option value="${t}" ${bad?"disabled":""} ${d===b.date&&Math.abs(t-b.t)<1e-9?"selected":""}>${fmt(t)}${ci.techClash?" · technician busy":ci.full?" · full":ci.offDay?" · technician off":ci.offHrs?" · outside technician hours":""}</option>`}$("rsTime").innerHTML=h||'<option value="">No times fit this day</option>'};
 fill();$("rsDate").onchange=fill;
 $("rsSave").onclick=async()=>{const d=$("rsDate").value,t=+$("rsTime").value,m=$("rsMsg");if(!d||$("rsTime").value===""){m.className="msg err";m.textContent="Choose a date and time.";return}if(d===b.date&&Math.abs(t-b.t)<1e-9){m.className="msg err";m.textContent="That's the current time.";return}
 await load(1);const ci=conflictInfo(d,t,b.dur,b.staff,b.id,+b.guests||1);if(!ci.ok){m.className="msg err";m.textContent=ci.techClash?`${techName(b.staff)} is already booked then (${ci.techClash.name}, ${fmt(ci.techClash.t)}).`:"That time is at full capacity.";fill();return}
@@ -1277,9 +1325,9 @@ const slotsN=()=>{const s=svcOf($("nSvc").value),d=$("nDate").value,tech=+$("nTe
 if(!s){info.style.display="none";box.innerHTML='<span class="note">Choose a service first.</span>';return}
 info.style.display="flex";const dur=s.dur/60;info.innerHTML=`<span>Duration <b>${s.dur} min</b></span><span>Price <b>${money(s.price,s)}</b></span><span id="nEnd">Ends <b>—</b></span>`;
 if(!d){box.innerHTML='<span class="note">Choose a date.</span>';return}
-const tw=tech&&staff.find(x=>x.id===tech);if(tw&&Array.isArray(tw.days)&&!tw.days.includes(wdOf(d))){box.innerHTML=`<span class="note">${esc(tw.name)} doesn't work on ${DN[wdOf(d)]}s. Choose another day or technician.</span>`;return}
-const[o,c]=hours[wdOf(d)];let h="",any=0;const n=nzNow();for(let t=Math.floor(o*4)/4;t+dur<=c+1e-9;t+=.25){const ci=conflictInfo(d,t,dur,tech,null,1);const past=d<n.date||(d===n.date&&t<n.h-.25);const ok=ci.ok&&!past;if(ok)any++;
-h+=`<button type="button" data-t="${t}" ${ok?"":"disabled"} title="${past?"In the past":ci.techClash?"Technician busy":ci.full?"Full":""}">${fmt(t)}</button>`}
+const c0=conflictInfo(d,12,0,tech,null,0);if(tech&&c0.offDay){box.innerHTML=`<span class="note">${techWarn(c0,tech,d)} Choose another day or technician.</span>`;return}
+const[o,c]=hours[wdOf(d)];let h="",any=0;const n=nzNow();for(let t=Math.floor(o*4)/4;t+dur<=c+1e-9;t+=.25){const ci=conflictInfo(d,t,dur,tech,null,1);const past=d<n.date||(d===n.date&&t<n.h-.25);const ok=ci.ok&&!past&&!ci.offHrs;if(ok)any++;
+h+=`<button type="button" data-t="${t}" ${ok?"":"disabled"} title="${past?"In the past":ci.offHrs?"Outside technician hours":ci.techClash?"Technician busy":ci.full?"Full":""}">${fmt(t)}</button>`}
 box.innerHTML=any?h:`<span class="note">No free times on this day${tech?" for this technician":""}.</span>`;
 if(pre.t!=null){const btn=box.querySelector(`[data-t="${pre.t}"]`);if(btn&&!btn.disabled)btn.click();pre.t=null}};
 $("nSlots").onclick=e=>{const b=e.target.closest("button[data-t]");if(!b||b.disabled)return;$("nSlots").querySelectorAll(".on").forEach(x=>x.classList.remove("on"));b.classList.add("on");N.t=+b.dataset.t;const s=svcOf($("nSvc").value);$("nEnd").innerHTML=`Ends <b>${fmt(N.t+s.dur/60)}</b>`};
@@ -1294,7 +1342,36 @@ try{await api(`/bookings/${b.id}`,"PUT",b);B.push(b);closeModal();toast(`Booked 
 function closeModal(){$("modal").classList.remove("show");if(!$("drawer").classList.contains("show")){$("ov").classList.remove("show");document.body.style.overflow=""}}
 
 /* ---------- events ---------- */
-function start(){nzClock($("clock"));addEventListener("hashchange",route);
+/* ---------- drag-and-drop rescheduling (mouse/trackpad only; phones use the Reschedule panel) ---------- */
+let DRAG=null,NODRAGCLICK=0;
+function dropTarget(e){const col=document.elementsFromPoint(e.clientX,e.clientY).find(el=>el.matches&&el.matches(".cg .col[data-slot]"));if(!col)return null;
+const r=col.getBoundingClientRect(),min=+col.closest(".cg").dataset.min,t=Math.round(((e.clientY-DRAG.dy-r.top)/PX+min)*4)/4;
+return{col,date:col.dataset.slot,t:Math.max(0,t),tech:col.dataset.tech!=null?+col.dataset.tech:DRAG.b.staff}}
+function initDrag(){
+document.addEventListener("pointerdown",e=>{if(e.pointerType==="touch"||e.button!==0)return;const ev=e.target.closest(".cg .ev.dr");if(!ev)return;const b=B.find(x=>String(x.id)===ev.dataset.open);if(!b)return;
+const r=ev.getBoundingClientRect();DRAG={ev,b,x0:e.clientX,y0:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top,w:r.width,h:r.height,on:false,g:null,last:null}});
+document.addEventListener("pointermove",e=>{if(!DRAG)return;if(!DRAG.on){if(Math.hypot(e.clientX-DRAG.x0,e.clientY-DRAG.y0)<6)return;DRAG.on=true;DRAG.ev.classList.add("dragging");document.body.classList.add("isdrag");
+const g=DRAG.g=DRAG.ev.cloneNode(true);g.classList.add("ghost");g.classList.remove("dr","dragging");g.style.cssText=`width:${DRAG.w}px;height:${DRAG.h}px`;g.insertAdjacentHTML("afterbegin",'<em class="gt"></em>');document.body.appendChild(g)}
+e.preventDefault();DRAG.g.style.transform=`translate(${e.clientX-DRAG.dx}px,${e.clientY-DRAG.dy}px)`;const tg=dropTarget(e);document.querySelectorAll(".col.drop").forEach(c=>c.classList.remove("drop"));
+const gt=DRAG.g.querySelector(".gt");if(tg){tg.col.classList.add("drop");const ci=conflictInfo(tg.date,tg.t,DRAG.b.dur,tg.tech,DRAG.b.id,+DRAG.b.guests||1);const bad=!ci.ok||ci.outside;
+gt.textContent=`${S.cal==="week"?DS[wdOf(tg.date)]+" ":""}${fmt(tg.t)}${S.cal==="day"&&tg.tech!==DRAG.b.staff?" · "+techName(tg.tech):""}${bad?" · not free":""}`;DRAG.g.classList.toggle("bad",bad)}else gt.textContent="";DRAG.last=tg});
+const end=async e=>{if(!DRAG)return;const d=DRAG;DRAG=null;document.body.classList.remove("isdrag");if(!d.on)return;NODRAGCLICK=Date.now();d.g.remove();d.ev.classList.remove("dragging");document.querySelectorAll(".col.drop").forEach(c=>c.classList.remove("drop"));
+const tg=e.type==="pointerup"?dropTarget(e):null;if(tg)await dropMove(d.b,tg.date,tg.t,tg.tech)};
+document.addEventListener("pointerup",end);document.addEventListener("pointercancel",end);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&DRAG&&DRAG.on){const d=DRAG;DRAG=null;d.g.remove();d.ev.classList.remove("dragging");document.body.classList.remove("isdrag");document.querySelectorAll(".col.drop").forEach(c=>c.classList.remove("drop"));NODRAGCLICK=Date.now()}});
+document.addEventListener("click",e=>{if(Date.now()-NODRAGCLICK<400){e.stopPropagation();e.preventDefault()}},true)}
+async function dropMove(b0,date,t,tech){if(date===b0.date&&Math.abs(t-b0.t)<1e-9&&tech===b0.staff)return;if(!needOnline())return;
+const n=nzNow();if(date<n.date||(date===n.date&&t<n.h))return toast("You can't move an appointment into the past.",1);
+await load(1,1);const b=B.find(x=>x.id===b0.id);if(!b||!ACTIVE(b.status))return toast("This booking changed while you were dragging. Please check it again.",1);
+const ci=conflictInfo(date,t,b.dur,tech,b.id,+b.guests||1);
+if(ci.outside)return toast(`${fmt(t)}–${fmt(t+b.dur)} is outside opening hours on ${sd(date)}.`,1);
+if(ci.techClash)return toast(`${techName(tech)} already has ${ci.techClash.name} at ${fmt(ci.techClash.t)}.`,1);
+if(ci.full)return toast("That time is at full capacity.",1);
+const warn=techWarn(ci,tech,date),chg=[];if(date!==b.date||Math.abs(t-b.t)>1e-9)chg.push(`<b>${sd(date)} at ${fmt(t)}</b>`);if(tech!==b.staff)chg.push(`technician <b>${esc(techName(tech))}</b>`);
+if(!await ask(warn?"Technician unavailable":"Move appointment?",`Move ${esc(b.name)} to ${chg.join(" with ")}?${warn?"<br><br>"+warn+" Move anyway?":""} Remember to let the customer know.`,"Move"))return;
+const f={date,t};if(tech!==b.staff)f.staff=tech;patch(b.id,f,"Appointment moved")}
+
+function start(){nzClock($("clock"));initDrag();addEventListener("hashchange",route);
 if(localStorage.vinaSb==="c")document.body.classList.add("collapsed");
 $("collapse").onclick=e=>{e.preventDefault();document.body.classList.toggle("collapsed");localStorage.vinaSb=document.body.classList.contains("collapsed")?"c":""};
 $("menuBtn").onclick=()=>document.body.classList.add("navopen");$("scrim").onclick=()=>document.body.classList.remove("navopen");
