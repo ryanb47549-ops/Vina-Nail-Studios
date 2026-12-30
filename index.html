@@ -898,6 +898,11 @@ a.stat:hover{border-color:var(--gold-l)}
 .ghost{position:fixed;left:0;top:0;z-index:120;pointer-events:none;border-radius:6px;padding:5px 8px;font-size:11.5px;line-height:1.35;overflow:hidden;border-left:3px solid;box-shadow:0 12px 30px rgba(0,0,0,.2);opacity:.95}.ghost small{display:block}
 .ghost .gt{display:block;font-style:normal;font-weight:600;color:var(--ink);margin-bottom:2px}.ghost.bad{outline:2px solid var(--cancelled)}.ghost.bad .gt{color:var(--cancelled)}.cg .col.drop{background-color:#fbf5e8}
 @media(max-width:700px){.toff{grid-template-columns:1fr!important}}
+.rtabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:0 0 18px;overflow-x:auto;scrollbar-width:none}.rtabs button{background:none;border:0;padding:10px 16px;font-size:13.5px;color:var(--mute);cursor:pointer;position:relative;white-space:nowrap}.rtabs button.on{color:var(--ink);font-weight:600}.rtabs button.on:after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:2px;background:var(--gold)}
+.lgd{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute)}.lgd i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.ubar{display:inline-block;width:90px;height:6px;background:var(--line2);border-radius:3px;overflow:hidden;vertical-align:middle;margin-right:8px}.ubar i{display:block;height:100%;background:var(--gold)}
+.ins{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}.ins p{font-size:15px;color:var(--ink);margin:6px 0 6px;line-height:1.5}.ik{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.actl{list-style:none;display:grid;gap:8px}.actl li{display:flex;flex-direction:column;font-size:13px;padding-bottom:8px;border-bottom:1px solid var(--line2)}.actl li:last-child{border:0}.actl small{color:var(--mute);font-size:11.5px}
 @media print{.sb,.topb,.tb,.flt,.drawer,.modal,.ov{display:none!important}.main{margin:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </script>
@@ -957,7 +962,7 @@ clock:svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),chart:svg('<
 x:svg('<path d="M6 6l12 12M18 6L6 18"/>'),l:svg('<path d="M15 6l-6 6 6 6"/>'),r:svg('<path d="M9 6l6 6-6 6"/>'),search:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'};
 const ROUTES=[["OVERVIEW"],["dashboard","Dashboard",ICO.dash],["appointments","Appointments",ICO.list],["calendar","Calendar",ICO.cal],
 ["MANAGEMENT"],["customers","Customers",ICO.users],["services","Services",ICO.tag],["technicians","Technicians",ICO.tech],["availability","Availability",ICO.clock],
-["BUSINESS"],["reports","Reports & analytics",ICO.chart],["settings","Settings",ICO.gear]];
+["BUSINESS"],["reports","Reports & analytics",ICO.chart],["notifications","Messages",svg('<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9.5h8M8 12.5h5"/>')],["settings","Settings",ICO.gear]];
 
 /* ---------- state ---------- */
 let B=[],CUST={},ONLINE=false,LAST=null,TOK=null,MODE=FIREBASE_API_KEY?"account":"pin",USER="";
@@ -992,13 +997,17 @@ if(!r.ok)throw new Error("Database error ("+r.status+")");return r.json()}
 const clean=b=>b&&typeof b==="object"&&b.id!=null&&b.date&&b.t!=null;
 async function load(quiet,bg){try{const [d,c]=await Promise.all([api("/bookings"),api("/customers").catch(()=>null)]);
 B=d?Object.values(d).filter(clean).map(b=>({...b,id:+b.id||b.id,t:+b.t,dur:+b.dur||.5,staff:+b.staff||0,status:STAT.includes(b.status)?b.status:"pending"})):[];
-CUST=c||{};await loadConfig(TOK);ONLINE=true;LAST=new Date()}catch(e){ONLINE=false;if(!quiet)toast(e.message,1)}syncBadge();
+CUST=c||{};await loadConfig(TOK);await loadNotes();ONLINE=true;LAST=new Date();
+for(const b of B)if(b.status==="pending"&&b.source!=="staff"&&!isPast(b)&&!NOTES[nKey(b,"request")])await queueNote(b,"request")}catch(e){ONLINE=false;logErr("load",e);if(!quiet)toast(e.message,1)}syncBadge();
 /* background refresh: don't wipe unsaved edits or steal focus */
 const a=document.activeElement,busy=document.querySelector("#view .dirty")||(a&&$("view")&&$("view").contains(a)&&a.matches("input,textarea,select"));if(bg&&busy){shell();return}render()}
 function syncBadge(){const s=$("sync");if(!s)return;s.classList.toggle("off",!ONLINE);s.querySelector("span").textContent=ONLINE?"Live":"Offline"}
 function needOnline(){if(!ONLINE){toast("Can't save while offline. Check your connection and refresh.",1);return false}return true}
 async function patch(id,f,msg){if(!needOnline())return false;f.updated=new Date().toISOString();if(USER)f.updatedBy=USER;
-try{await api(`/bookings/${id}`,"PATCH",f);const b=B.find(x=>x.id===id);if(b)Object.assign(b,f);if(msg)toast(msg);render();if(S.openId===id)openB(id);return true}catch(e){toast(e.message,1);return false}}
+const b0=B.find(x=>x.id===id),prev=b0?{...b0}:null,what=b0?describe(b0,f):"";if(b0&&what)f.log=[...(Array.isArray(b0.log)?b0.log:[]),{at:f.updated,by:USER||"staff",what}].slice(-40);
+try{await api(`/bookings/${id}`,"PATCH",f);const b=B.find(x=>x.id===id);if(b){Object.assign(b,f);if(f.paid===null)delete b.paid}
+if(b&&prev){if(what)logEvent("booking",`${b.name} (${String(b.id).slice(-6)}): ${what}`);const ty=f.status==="confirmed"&&prev.status==="pending"?"confirmed":f.status==="cancelled"&&prev.status!=="cancelled"?(f.rejected?"rejected":"cancelled"):ACTIVE(b.status)&&f.date&&(f.date!==prev.date||f.t!==prev.t)?"rescheduled":"";if(ty)await queueNote(b,ty)}
+if(msg)toast(msg);render();if(S.openId===id)openB(id);return true}catch(e){logErr("save booking "+id,e);toast(e.message,1);return false}}
 
 /* ---------- helpers ---------- */
 const svcOf=id=>services.find(s=>s.id===+id);
@@ -1031,6 +1040,8 @@ return{techClash,full,outside,offDay,away,offHrs,ok:!techClash&&!full}}
 /* plain-English reason a technician is unavailable, or "" */
 function techWarn(ci,tech,date){if(!tech)return"";const n=esc(techName(tech));return ci.away?`${n} has marked ${sd(date)} as time off.`:ci.offDay?`${n} doesn't usually work on ${DN[wdOf(date)]}s.`:ci.offHrs?`That's outside ${n}'s working hours.`:""}
 function toast(m,err){const t=document.createElement("div");t.className="toast"+(err?" e":"");t.textContent=m;$("toasts").appendChild(t);setTimeout(()=>t.remove(),err?6000:3200)}
+function choose(title,msg,opts){return new Promise(res=>{$("cbox").innerHTML=`<div class="mh2"><h2>${esc(title)}</h2></div><div class="mb"><p>${msg}</p></div><div class="mf" style="flex-wrap:wrap"><button class="btn l" data-c="">Cancel</button>${opts.map(([k,t],i)=>`<button class="btn ${i?"l":"g"}" data-c="${k}">${esc(t)}</button>`).join("")}</div>`;
+$("confirm").classList.add("show");$("cbox").querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{$("confirm").classList.remove("show");res(b.dataset.c||null)})})}
 function ask(title,msg,ok="Confirm",danger){return new Promise(res=>{$("cbox").innerHTML=`<div class="mh2"><h2>${esc(title)}</h2></div><div class="mb"><p>${msg}</p></div><div class="mf"><button class="btn l" data-a="0">Go back</button><button class="btn ${danger?"d":""}" data-a="1">${esc(ok)}</button></div>`;
 const c=$("confirm");c.classList.add("show");const done=v=>{c.classList.remove("show");c.onclick=null;res(v)};c.onclick=e=>{const b=e.target.closest("[data-a]");if(b)done(b.dataset.a==="1");else if(e.target===c)done(false)};setTimeout(()=>c.querySelector('[data-a="1"]').focus(),50)})}
 function custKey(p){return digits(p)||"unknown"}
@@ -1039,7 +1050,7 @@ return Object.values(m).map(c=>{c.list.sort(sortB);const past=c.list.filter(b=>i
 
 /* ---------- shell ---------- */
 function shell(){const pend=B.filter(b=>b.status==="pending"&&b.date>=today()).length;
-$("nav").innerHTML=ROUTES.map(r=>r.length===1?`<h6>${r[0]}</h6>`:`<a href="#/${r[0]}" class="${S.route===r[0]?"on":""}" title="${r[1]}">${r[2]}<span class="lbl">${r[1]}</span>${r[0]==="appointments"&&pend?`<span class="cnt">${pend}</span>`:""}</a>`).join("")}
+$("nav").innerHTML=ROUTES.map(r=>r.length===1?`<h6>${r[0]}</h6>`:`<a href="#/${r[0]}" class="${S.route===r[0]?"on":""}" title="${r[1]}">${r[2]}<span class="lbl">${r[1]}</span>${r[0]==="appointments"&&pend?`<span class="cnt">${pend}</span>`:""}${r[0]==="notifications"&&nReady()?`<span class="cnt">${nReady()}</span>`:""}</a>`).join("")}
 function route(){const h=(location.hash.match(/^#\/([a-z]+)/)||[])[1];S.route=ROUTES.some(r=>r[0]===h)?h:"dashboard";if(S.route==="calendar"&&S.cal==="list")S.cal="day";if(S.route==="appointments")S.cal="list";document.body.classList.remove("navopen");render();scrollTo(0,0)}
 function render(){if(!$("view"))return;shell();const r=S.route;$("ptitle").textContent=(ROUTES.find(x=>x[0]===r)||[])[1]||"Dashboard";
 const v=$("view");const banner=ONLINE?"":`<div class="alert e"><div><b>Can't reach the booking database.</b> Showing the last data loaded. Changes are disabled until the connection is back. <a href="#" onclick="load();return false">Try again</a></div></div>`;
@@ -1226,30 +1237,164 @@ VIEWS.availability=()=>`<div class="grid2"><div class="card"><div class="hd"><di
 AFTER.availability=()=>{$("saveHrs").onclick=async()=>{if(!needOnline())return;const h={};let bad="";document.querySelectorAll("tr[data-wd]").forEach(tr=>{const o=+tr.querySelector('[data-k="o"]').value,c=+tr.querySelector('[data-k="c"]').value;if(c<=o+.5)bad=DN[tr.dataset.wd];h[tr.dataset.wd]=[o,c]});
 if(bad)return toast(bad+": closing time must be at least 30 minutes after opening.",1);try{await api("/config/hours","PUT",h);CFG.hours=h;applyConfig();toast("Opening hours saved");render()}catch(e){toast(e.message,1)}}};
 
-/* reports */
-VIEWS.reports=()=>{const a=S.rFrom,z=S.rTo,l=B.filter(b=>inRange(b,a,z));const past=l.filter(isPast);
-const cnt=s=>l.filter(b=>b.status===s).length;const comp=cnt("completed"),canc=cnt("cancelled"),ns=cnt("no_show");
-const pct=(x,y)=>y?Math.round(x/y*100)+"%":"—";const est=l.filter(b=>b.status==="completed").reduce((s,b)=>s+value(b),0);
-const days=Math.round((new Date(z)-new Date(a))/864e5)+1;const weekly=days>45;const buckets=[];
-if(weekly){for(let d=weekStart(a);d<=z;d=addDays(d,7))buckets.push({k:d,e:addDays(d,6),lab:sd(d).replace(/^\w+,?\s/,"")})}else for(let d=a;d<=z;d=addDays(d,1))buckets.push({k:d,e:d,lab:String(+d.slice(8))});
-buckets.forEach(bk=>{const x=l.filter(b=>b.date>=bk.k&&b.date<=bk.e);bk.v=x.filter(b=>b.status!=="cancelled").length;bk.c=x.filter(b=>b.status==="cancelled").length});
-const pop={};l.filter(b=>b.status!=="cancelled").forEach(b=>svcIds(b).forEach(id=>{pop[id]=(pop[id]||0)+1}));const top=Object.entries(pop).sort((x,y)=>y[1]-x[1]).slice(0,8);const mx=top.length?top[0][1]:1;
-const src={online:l.filter(b=>b.source!=="staff").length,staff:l.filter(b=>b.source==="staff").length};
-return `<div class="tb"><div class="seg">${[["7","7 days"],["30","30 days"],["90","90 days"],["month","This month"]].map(([k,t])=>`<button data-rp="${k}">${t}</button>`).join("")}</div>
-<input type="date" id="rf" value="${a}" style="width:auto"><span class="note">to</span><input type="date" id="rt" value="${z}" style="width:auto"><span class="grow"></span><span class="note">By appointment date</span></div>
-<div class="kpis"><div class="stat"><small>Bookings</small><b>${l.length}</b><span>${src.online} online · ${src.staff} by staff</span></div>
-<div class="stat"><small><i style="background:var(--completed)"></i>Completion rate</small><b>${pct(comp,past.length)}</b><span>${comp} completed of ${past.length} past</span></div>
-<div class="stat"><small><i style="background:var(--cancelled)"></i>Cancellation rate</small><b>${pct(canc,l.length)}</b><span>${canc} cancelled · ${ns} no-show${ns===1?"":"s"}</span></div>
-<div class="stat"><small><i></i>Est. value, completed</small><b>$${est.toLocaleString("en-NZ")}</b><span>Menu prices. Not collected revenue.</span></div></div>
-<div class="grid2"><div class="card"><div class="hd"><div><h3>Bookings over time</h3><div class="sub">${weekly?"Per week":"Per day"} · excluding cancellations</div></div></div><div class="bd">${l.length?barChart(buckets):empty("No bookings in this range")}</div></div>
-<div class="card"><div class="hd"><h3>Most popular services</h3></div><div class="bd">${top.length?top.map(([id,n])=>`<div class="hbar"><span>${esc((svcOf(id)||{}).name||"Service")}</span><span>${n}</span><div class="tr"><i style="width:${n/mx*100}%"></i></div></div>`).join(""):empty("No data yet")}</div></div></div>
-<div class="alert i" style="margin-top:20px"><div><b>About value figures:</b> no payments are recorded in this system, so collected revenue isn't shown. "Estimated value" adds up menu prices of completed appointments. It leaves out add-ons, removals, "ask in store" prices and discounts.</div></div>`};
-function barChart(bk){const W=640,H=220,P=28,mx=Math.max(1,...bk.map(b=>b.v)),bw=(W-P)/bk.length;const step=Math.ceil(bk.length/12);
-const ticks=[0,Math.ceil(mx/2),mx];
-return `<svg class="chart" viewBox="0 0 ${W} ${H+24}" role="img" aria-label="Bookings over time">${ticks.map(t=>`<line x1="${P}" x2="${W}" y1="${H-t/mx*(H-10)}" y2="${H-t/mx*(H-10)}" stroke="#f0ebe1"/><text x="${P-6}" y="${H-t/mx*(H-10)+4}" text-anchor="end">${t}</text>`).join("")}
-${bk.map((b,i)=>{const h=b.v/mx*(H-10);return `<rect x="${P+i*bw+bw*.18}" y="${H-h}" width="${Math.max(2,bw*.64)}" height="${Math.max(h,0)}" rx="2" fill="#a8853f"><title>${b.k}: ${b.v} booking${b.v===1?"":"s"}${b.c?`, ${b.c} cancelled`:""}</title></rect>${i%step===0?`<text x="${P+i*bw+bw/2}" y="${H+16}" text-anchor="middle">${b.lab}</text>`:""}`}).join("")}</svg>`}
-AFTER.reports=()=>{document.querySelectorAll("[data-rp]").forEach(b=>b.onclick=()=>{const t=today(),k=b.dataset.rp;S.rTo=t;S.rFrom=k==="month"?t.slice(0,8)+"01":addDays(t,-(+k-1));render()});
-$("rf").onchange=$("rt").onchange=()=>{let f=$("rf").value,t=$("rt").value;if(!f||!t)return;if(f>t)[f,t]=[t,f];S.rFrom=f;S.rTo=t;render()}};
+/* reports & analytics (all figures come from booking records in the database) */
+const pct=(x,y)=>y?Math.round(x/y*100)+"%":"—";
+const nz$=n=>"$"+(Math.round(n*100)/100).toLocaleString("en-NZ",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+const paidAmt=b=>b.paid&&+b.paid.amt>0?+b.paid.amt:0;
+const daysBetween=(a,z)=>Math.round((new Date(z+"T12:00:00Z")-new Date(a+"T12:00:00Z"))/864e5)+1;
+function buckets(a,z,list,fn){const weekly=daysBetween(a,z)>45,out=[];
+if(weekly){for(let d=weekStart(a);d<=z;d=addDays(d,7))out.push({k:d,e:addDays(d,6),lab:sd(d).replace(/^\w+,?\s/,"")})}else for(let d=a;d<=z;d=addDays(d,1))out.push({k:d,e:d,lab:String(+d.slice(8))});
+out.forEach(bk=>{const x=list.filter(b=>b.date>=bk.k&&b.date<=bk.e);Object.assign(bk,fn(x))});return{weekly,out}}
+/* booked hours per technician: length of their non-cancelled appointments */
+const bookedH=l=>l.filter(b=>b.status!=="cancelled").reduce((s,b)=>s+(+b.dur||0),0);
+/* scheduled hours a technician could work in a range: their working days x (their hours, else salon hours), minus time off */
+function workH(s,a,z){let h=0;for(let d=a;d<=z;d=addDays(d,1)){const w=wdOf(d);if(Array.isArray(s.days)&&!s.days.includes(w))continue;if(Array.isArray(s.away)&&s.away.includes(d))continue;
+const[o,c]=hours[w];const st=s.start!=null?Math.max(+s.start,o):o,en=s.end!=null?Math.min(+s.end,c):c;h+=Math.max(0,en-st)}return h}
+function analytics(a,z){const l=B.filter(b=>inRange(b,a,z)),cnt=s=>l.filter(b=>b.status===s).length,live=l.filter(b=>b.status!=="cancelled");
+const days=daysBetween(a,z),past=l.filter(isPast);
+const paid=l.filter(b=>paidAmt(b)>0),rev=paid.reduce((s,b)=>s+paidAmt(b),0),est=l.filter(b=>b.status==="completed"&&!paidAmt(b)).reduce((s,b)=>s+value(b),0);
+const svc={};live.forEach(b=>{const ids=svcIds(b);ids.forEach(id=>{const o=svc[id]=svc[id]||{id,n:0,rev:0,paidN:0,min:0};o.n++;o.min+=(svcOf(id)||{}).dur||0;
+if(paidAmt(b)){/* split a payment across its services by menu price share (equal split if no prices) */const tot=ids.reduce((s,x)=>s+priceNum((svcOf(x)||{}).price),0);o.rev+=paidAmt(b)*(tot?priceNum((svcOf(id)||{}).price)/tot:1/ids.length);o.paidN++}})});
+return{l,live,days,past,total:l.length,pending:cnt("pending"),confirmed:cnt("confirmed"),completed:cnt("completed"),cancelled:cnt("cancelled"),noshow:cnt("no_show"),rejected:l.filter(b=>b.rejected).length,
+paid,rev,est,svc:Object.values(svc).sort((x,y)=>y.n-x.n||x.id-y.id)}}
+function custStats(){const m={};B.forEach(b=>{const k=custKey(b.phone);if(k==="unknown")return;const c=m[k]=m[k]||{k,name:b.name,phone:b.phone,list:[]};c.list.push(b);if(b.name)c.name=b.name});
+Object.values(m).forEach(c=>{c.list.sort((x,y)=>(x.date+x.t).localeCompare(y.date+y.t));const done=c.list.filter(b=>b.status!=="cancelled");c.first=(done[0]||c.list[0]).date;c.visits=c.list.filter(b=>b.status==="completed");c.last=(c.visits[c.visits.length-1]||{}).date||null;
+c.next=c.list.find(b=>ACTIVE(b.status)&&!isPast(b));c.n=done.length});return m}
+const RT=[["overview","Overview"],["revenue","Revenue"],["services","Services"],["technicians","Technicians"],["customers","Customers"],["insights","Insights"]];
+function lineChart(bk,keys,lab){const W=640,H=200,P=34,mx=Math.max(1,...bk.flatMap(b=>keys.map(k=>b[k[0]]))),n=bk.length,x=i=>P+(n<2?(W-P)/2:i*(W-P-8)/(n-1)),y=v=>H-v/mx*(H-14),step=Math.ceil(n/12);
+const tk=[0,mx/2,mx].map(t=>lab?Math.round(t):Math.round(t));
+return `<svg class="chart" viewBox="0 0 ${W} ${H+24}" role="img" aria-label="Trend">${tk.map(t=>`<line x1="${P}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="#f0ebe1"/><text x="${P-6}" y="${y(t)+4}" text-anchor="end">${lab?"$"+t:t}</text>`).join("")}
+${keys.map(([k,c])=>`<polyline fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" points="${bk.map((b,i)=>x(i)+","+y(b[k])).join(" ")}"/>${bk.map((b,i)=>`<circle cx="${x(i)}" cy="${y(b[k])}" r="${n>40?1.5:3}" fill="${c}"><title>${b.k}: ${lab?nz$(b[k]):b[k]}</title></circle>`).join("")}`).join("")}
+${bk.map((b,i)=>i%step===0?`<text x="${x(i)}" y="${H+16}" text-anchor="middle">${b.lab}</text>`:"").join("")}</svg>`}
+const legend=k=>`<div class="lgd">${k.map(([t,c])=>`<span><i style="background:${c}"></i>${t}</span>`).join("")}</div>`;
+const hbars=(rows,fmtv)=>{const mx=Math.max(1,...rows.map(r=>r[1]));return rows.map(([t,v,sub])=>`<div class="hbar"><span>${t}${sub?` <small class="note">${sub}</small>`:""}</span><span>${fmtv?fmtv(v):v}</span><div class="tr"><i style="width:${v/mx*100}%"></i></div></div>`).join("")};
+VIEWS.reports=()=>{const a=S.rFrom,z=S.rTo,A=analytics(a,z),tab=S.rTab||"overview",t=today();
+const preset=a===t&&z===t?"0":z===t&&a===addDays(t,-6)?"7":z===t&&a===addDays(t,-29)?"30":z===t&&a===addDays(t,-89)?"90":"";
+const head=`<div class="tb"><div class="seg">${[["0","Today"],["7","7 days"],["30","30 days"],["90","90 days"]].map(([k,x])=>`<button data-rp="${k}" class="${preset===k?"on":""}">${x}</button>`).join("")}</div>
+<input type="date" id="rf" value="${a}" style="width:auto" aria-label="From"><span class="note">to</span><input type="date" id="rt" value="${z}" style="width:auto" aria-label="To"><span class="grow"></span><button class="btn l" id="expBtn">Export CSV</button></div>
+<div class="rtabs">${RT.map(([k,x])=>`<button data-rtab="${k}" class="${tab===k?"on":""}">${x}</button>`).join("")}</div>`;
+return head+(RTAB[tab]||RTAB.overview)(A,a,z)+`<p class="note" style="margin-top:18px">Figures are calculated from ${B.length} booking record${B.length===1?"":"s"} in the database, by appointment date (${sd(a)} – ${sd(z)}, ${A.days} day${A.days>1?"s":""}).</p>`};
+const RTAB={
+overview(A,a,z){const{weekly,out}=buckets(a,z,A.l,x=>({v:x.filter(b=>b.status!=="cancelled").length,c:x.filter(b=>b.status==="cancelled").length}));
+const st=[["Total bookings",A.total,"var(--gold)"],["Pending",A.pending,"var(--pending)"],["Confirmed",A.confirmed,"var(--confirmed)"],["Completed",A.completed,"var(--completed)"],["Cancelled",A.cancelled,"var(--cancelled)",A.rejected?A.rejected+" rejected requests":""],["No-shows",A.noshow,"var(--no_show)"]];
+return `<div class="stats">${st.map(([k,v,c,s])=>`<div class="stat"><small><i style="background:${c}"></i>${k}</small><b>${v}</b><span>${s||(A.total&&k!=="Total bookings"?pct(v,A.total)+" of bookings":"")}</span></div>`).join("")}</div>
+<div class="kpis"><div class="stat"><small>Avg per day</small><b>${(A.live.length/A.days).toFixed(1)}</b><span>Excluding cancellations</span></div><div class="stat"><small>Completion rate</small><b>${pct(A.completed,A.past.filter(b=>b.status!=="cancelled").length)}</b><span>Of past, non-cancelled</span></div>
+<div class="stat"><small>No-show rate</small><b>${pct(A.noshow,A.completed+A.noshow)}</b><span>${A.noshow} of ${A.completed+A.noshow} attended or missed</span></div><div class="stat"><small>Online share</small><b>${pct(A.l.filter(b=>b.source!=="staff").length,A.total)}</b><span>Booked on the website</span></div></div>
+<div class="card"><div class="hd"><div><h3>Bookings over time</h3><div class="sub">${weekly?"Per week":"Per day"}</div></div>${legend([["Booked","#a8853f"],["Cancelled","#b0614f"]])}</div><div class="bd">${A.total?lineChart(out,[["v","#a8853f"],["c","#b0614f"]]):empty("No bookings in this range")}</div></div>`},
+revenue(A,a,z){const{weekly,out}=buckets(a,z,A.paid,x=>({r:x.reduce((s,b)=>s+paidAmt(b),0)}));const top=A.svc.filter(s=>s.rev>0).sort((x,y)=>y.rev-x.rev);
+return `<div class="alert i"><div><b>Recorded revenue</b> only counts payments staff have entered with <b>Record payment</b> on a completed appointment. <b>Estimated value</b> is menu prices for completed appointments with no payment entered yet. It is not money collected.</div></div>
+<div class="kpis"><div class="stat"><small><i style="background:var(--confirmed)"></i>Recorded revenue</small><b>${nz$(A.rev)}</b><span>${A.paid.length} payment${A.paid.length===1?"":"s"} recorded</span></div>
+<div class="stat"><small>Avg transaction</small><b>${A.paid.length?nz$(A.rev/A.paid.length):"—"}</b><span>Recorded payments only</span></div>
+<div class="stat"><small><i></i>Estimated, unpaid</small><b>${nz$(A.est)}</b><span>Menu prices · not collected</span></div>
+<div class="stat"><small>Payments missing</small><b>${A.l.filter(b=>b.status==="completed"&&!paidAmt(b)).length}</b><span>Completed, no payment entered</span></div></div>
+${A.paid.length?`<div class="grid2"><div class="card"><div class="hd"><div><h3>Recorded revenue over time</h3><div class="sub">${weekly?"Per week":"Per day"}</div></div></div><div class="bd">${lineChart(out,[["r","#4f8a5f"]],1)}</div></div>
+<div class="card"><div class="hd"><div><h3>Revenue by service</h3><div class="sub">Group payments split by menu price</div></div></div><div class="bd">${hbars(top.slice(0,10).map(s=>[esc((svcOf(s.id)||{}).name||"Service"),s.rev,s.paidN+" paid"]),nz$)}</div></div></div>`
+:`<div class="card">${empty("No payments recorded in this range","Open a completed appointment and choose Record payment. Revenue charts appear once payments are entered.")}</div>`}`},
+services(A){const live=A.live,rows=A.svc;const unused=services.filter(s=>!s.off&&!rows.some(r=>r.id===s.id));const least=[...rows].sort((x,y)=>x.n-y.n||x.id-y.id).slice(0,5);
+const top5=rows.slice(0,5).map(r=>r.id),{weekly,out}=buckets(S.rFrom,S.rTo,live,x=>{const o={};top5.forEach(id=>o["s"+id]=x.filter(b=>svcIds(b).includes(id)).length);return o});const C=["#a8853f","#4f8a5f","#8a5a9b","#b0614f","#6d6a64"];
+return `<div class="grid2"><div class="card"><div class="hd"><div><h3>Most booked</h3><div class="sub">${live.length} non-cancelled bookings</div></div></div><div class="bd">${rows.length?hbars(rows.slice(0,10).map(r=>[esc((svcOf(r.id)||{}).name||"Service"),r.n])):empty("No bookings in this range")}</div></div>
+<div class="card"><div class="hd"><h3>Least booked</h3></div><div class="bd">${least.length?hbars(least.map(r=>[esc((svcOf(r.id)||{}).name||"Service"),r.n])):empty("No data")}${unused.length?`<p class="note" style="margin-top:10px"><b>${unused.length}</b> online service${unused.length>1?"s weren't":" wasn't"} booked at all in this range.</p>`:""}</div></div></div>
+${top5.length?`<div class="card" style="margin-top:20px"><div class="hd"><div><h3>Popularity over time</h3><div class="sub">Top ${top5.length} services · ${weekly?"per week":"per day"}</div></div>${legend(top5.map((id,i)=>[esc((svcOf(id)||{}).name||""),C[i]]))}</div><div class="bd">${lineChart(out,top5.map((id,i)=>["s"+id,C[i]]))}</div></div>`:""}
+<div class="card" style="margin-top:20px;overflow:hidden"><div class="hd"><h3>All services</h3></div>${rows.length?`<table class="tbl resp"><thead><tr><th>Service</th><th>Category</th><th>Bookings</th><th>Share</th><th>Menu duration</th><th>Recorded revenue</th></tr></thead><tbody>${rows.map(r=>{const s=svcOf(r.id)||{};return `<tr><td data-l="Service"><b>${esc(s.name||"Service")}</b></td><td data-l="Category">${esc((categories.find(c=>c.id===s.cat)||{}).name||"")}</td><td data-l="Bookings">${r.n}</td><td data-l="Share">${pct(r.n,live.length)}</td><td data-l="Duration">${s.dur||"—"} min</td><td data-l="Revenue">${r.rev?nz$(r.rev):"—"}</td></tr>`}).join("")}</tbody></table>`:empty("No bookings in this range")}</div>`},
+technicians(A,a,z){const T=[...techs(1).map(s=>({s,l:A.l.filter(b=>b.staff===s.id)})),{s:{id:0,name:"Unassigned"},l:A.l.filter(b=>!b.staff)}].filter(x=>x.s.id||x.l.length);
+return `<div class="alert i"><div>This shows workload and scheduling, not performance. Utilisation is booked hours divided by scheduled hours (working days and hours, minus time off). It doesn't include walk-ins or appointments not entered here.</div></div>
+<div class="card" style="overflow:hidden"><table class="tbl resp"><thead><tr><th>Technician</th><th>Appointments</th><th>Completed</th><th>Cancelled</th><th>No-shows</th><th>Booked hrs</th><th>Scheduled hrs</th><th>Utilisation</th></tr></thead><tbody>${T.map(({s,l})=>{const bh=bookedH(l),wh=s.id?workH(s,a,z):0;const u=wh?bh/wh:0;
+return `<tr><td data-l="Technician"><b>${esc(s.name)}</b>${s.off?' <span class="tag">Inactive</span>':""}</td><td data-l="Appointments">${l.length}</td><td data-l="Completed">${l.filter(b=>b.status==="completed").length}</td><td data-l="Cancelled">${l.filter(b=>b.status==="cancelled").length}</td><td data-l="No-shows">${l.filter(b=>b.status==="no_show").length}</td>
+<td data-l="Booked hrs">${bh.toFixed(1)}</td><td data-l="Scheduled hrs">${s.id?wh.toFixed(1):"—"}</td><td data-l="Utilisation" class="full">${s.id&&wh?`<div class="ubar"><i style="width:${Math.min(100,u*100)}%"></i></div><span class="note">${Math.round(u*100)}%</span>`:"—"}</td></tr>`}).join("")}</tbody></table></div>
+${T.some(x=>!x.s.id)?`<p class="note" style="margin-top:10px">Unassigned bookings aren't counted against anyone's hours. Assign them so utilisation is accurate.</p>`:""}`},
+customers(A,a,z){const M=custStats(),all=Object.values(M),inR=all.filter(c=>c.list.some(b=>inRange(b,a,z)&&b.status!=="cancelled"));const nw=inR.filter(c=>c.first>=a&&c.first<=z),ret=inR.filter(c=>c.first<a);
+const freq=[...all].sort((x,y)=>y.visits.length-x.visits.length||y.n-x.n).filter(c=>c.n>0).slice(0,8);const lapse=S.lapse||60,cut=addDays(today(),-lapse);
+const lapsed=all.filter(c=>c.last&&c.last<cut&&!c.next).sort((x,y)=>x.last.localeCompare(y.last));
+const rp={};ret.forEach(c=>c.list.filter(b=>inRange(b,a,z)&&b.status!=="cancelled").forEach(b=>svcIds(b).forEach(id=>rp[id]=(rp[id]||0)+1)));const rps=Object.entries(rp).sort((x,y)=>y[1]-x[1]).slice(0,6);
+const bands=[["1 booking",c=>c.n===1],["2–3",c=>c.n>=2&&c.n<=3],["4–6",c=>c.n>=4&&c.n<=6],["7+",c=>c.n>=7]].map(([t,f])=>[t,all.filter(f).length]);
+return `<div class="kpis"><div class="stat"><small>Customers in range</small><b>${inR.length}</b><span>With a non-cancelled booking</span></div><div class="stat"><small><i style="background:var(--confirmed)"></i>New</small><b>${nw.length}</b><span>First booking in this range</span></div>
+<div class="stat"><small><i style="background:var(--gold)"></i>Returning</small><b>${ret.length}</b><span>Booked before ${sd(a)}</span></div><div class="stat"><small>All customers</small><b>${all.length}</b><span>Unique mobile numbers</span></div></div>
+<div class="grid2"><div class="card"><div class="hd"><div><h3>Most frequent customers</h3><div class="sub">All time · completed visits</div></div></div>${freq.length?`<table class="tbl"><tbody>${freq.map(c=>`<tr class="ck" data-cust="${esc(c.k)}"><td><b>${esc(c.name)}</b><small>${c.last?"Last visit "+sd(c.last):"No completed visits"}</small></td><td style="text-align:right">${c.visits.length} visit${c.visits.length===1?"":"s"}<small>${c.n} booking${c.n===1?"":"s"}</small></td></tr>`).join("")}</tbody></table>`:empty("No customers yet")}</div>
+<div class="stack"><div class="card"><div class="hd"><h3>Booking frequency</h3></div><div class="bd">${all.length?hbars(bands):empty("No data")}</div></div>
+<div class="card"><div class="hd"><div><h3>Popular with returning customers</h3><div class="sub">In this range</div></div></div><div class="bd">${rps.length?hbars(rps.map(([id,n])=>[esc((svcOf(id)||{}).name||"Service"),n])):empty("No returning customers in range")}</div></div></div></div>
+<div class="card" style="margin-top:20px"><div class="hd" style="flex-wrap:wrap"><div><h3>Haven't visited recently</h3><div class="sub">Last completed visit over ${lapse} days ago, nothing upcoming</div></div><select id="lapse" style="width:auto">${[30,60,90,180].map(d=>`<option value="${d}" ${d===lapse?"selected":""}>${d}+ days</option>`).join("")}</select></div>
+${lapsed.length?`<table class="tbl resp"><tbody>${lapsed.slice(0,50).map(c=>`<tr class="ck" data-cust="${esc(c.k)}"><td data-l="Customer"><b>${esc(c.name)}</b></td><td data-l="Mobile">${esc(c.phone)}</td><td data-l="Last visit">${sd(c.last)}</td><td data-l="Visits">${c.visits.length}</td></tr>`).join("")}</tbody></table>`:empty("Nobody yet","Customers appear here once their last visit is older than the period you choose.")}
+<div class="bd note" style="border-top:1px solid var(--line2)">This list is for your reference. Only contact customers for marketing if they've agreed to hear from you. Nothing here sends messages.</div></div>`},
+insights(A,a,z){const out=[],live=A.live;if(live.length<5)return `<div class="card">${empty("Not enough data yet","Insights appear once there are at least 5 bookings in the chosen range. There are "+live.length+" now.")}</div>`;
+const byWd=[0,1,2,3,4,5,6].map(d=>{let n=0;for(let x=a;x<=z;x=addDays(x,1))if(wdOf(x)===d)n++;return{d,c:live.filter(b=>wdOf(b.date)===d).length,n}}).filter(x=>x.n);byWd.forEach(x=>x.avg=x.c/x.n);
+const hi=[...byWd].sort((x,y)=>y.avg-x.avg)[0],lo=[...byWd].sort((x,y)=>x.avg-y.avg)[0];
+out.push(["Busiest day",`${DN[hi.d]}s average <b>${hi.avg.toFixed(1)}</b> bookings, the most of any day. ${DN[lo.d]}s are quietest at <b>${lo.avg.toFixed(1)}</b>.`,`Based on ${live.length} bookings over ${A.days} days.`]);
+const top=A.svc[0];if(top)out.push(["Most popular service",`<b>${esc((svcOf(top.id)||{}).name)}</b> was booked ${top.n} time${top.n>1?"s":""}, ${pct(top.n,live.length)} of bookings.`,""]);
+const bands=[["Morning (before 12pm)",0,12],["Early afternoon (12–3pm)",12,15],["Late afternoon (after 3pm)",15,24]];const occ=bands.map(([t,s,e])=>{let cap=0;for(let x=a;x<=z;x=addDays(x,1)){const[o,c]=hours[wdOf(x)];cap+=Math.max(0,Math.min(c,e)-Math.max(o,s))*CHAIRS}
+const used=live.reduce((u,b)=>u+Math.max(0,Math.min(b.t+(+b.dur||0),e)-Math.max(b.t,s))*(+b.guests||1),0);return{t,u:cap?used/cap:0}});const free=[...occ].sort((x,y)=>x.u-y.u)[0];
+out.push(["Most availability",`<b>${free.t}</b> is the least booked, with about <b>${Math.round(free.u*100)}%</b> of chair time used.`,`Chair time = opening hours × ${CHAIRS} chairs. Good time to fit in walk-ins or offer to regulars.`]);
+const tw=techs(0).map(s=>{const wh=workH(s,a,z);return{s,u:wh?bookedH(A.l.filter(b=>b.staff===s.id))/wh:null,wh}}).filter(x=>x.wh>0&&x.u!=null);
+if(tw.length>1){const f=[...tw].sort((x,y)=>x.u-y.u)[0];out.push(["Technician capacity",`<b>${esc(f.s.name)}</b> has the most open time, about <b>${Math.round((1-f.u)*100)}%</b> of their scheduled hours unbooked.`,"Consider giving unassigned bookings to them first."])}
+const un=A.l.filter(b=>!b.staff&&ACTIVE(b.status)).length;if(un)out.push(["Unassigned bookings",`<b>${un}</b> active booking${un>1?"s have":" has"} no technician.`,"Assign them so the calendar and utilisation are accurate."]);
+out.push(["Cancellations",`<b>${A.cancelled}</b> of ${A.total} bookings were cancelled (${pct(A.cancelled,A.total)})${A.rejected?`, including ${A.rejected} rejected request${A.rejected>1?"s":""}`:""}. ${A.noshow} no-show${A.noshow===1?"":"s"}.`,""]);
+const lead=A.l.filter(b=>b.created&&b.source!=="staff").map(b=>(new Date(b.date+"T12:00:00Z")-new Date(String(b.created).slice(0,10)+"T12:00:00Z"))/864e5).filter(x=>x>=0);
+if(lead.length>=5){lead.sort((x,y)=>x-y);out.push(["Booking lead time",`Half of online requests are made <b>${Math.round(lead[Math.floor(lead.length/2)])} day${Math.round(lead[Math.floor(lead.length/2)])===1?"":"s"}</b> or less ahead.`,`Median of ${lead.length} online bookings.`])}
+const miss=A.l.filter(b=>b.status==="completed"&&!paidAmt(b)).length;if(miss)out.push(["Missing payments",`<b>${miss}</b> completed appointment${miss>1?"s have":" has"} no payment recorded, so revenue reports are incomplete.`,""]);
+return `<div class="ins">${out.map(([h,t,s])=>`<div class="card"><div class="bd"><small class="ik">${h}</small><p>${t}</p>${s?`<span class="note">${s}</span>`:""}</div></div>`).join("")}</div><p class="note" style="margin-top:12px">Every insight is calculated from the bookings in the chosen range. Nothing here is a forecast.</p>`}};
+function csvCell(v){v=v==null?"":String(v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function exportCSV(withContact){const a=S.rFrom,z=S.rTo,l=B.filter(b=>inRange(b,a,z)).sort((x,y)=>(x.date+x.t).localeCompare(y.date+y.t));
+const H=["Booking code","Date","Start","End","Status","Services","Guests","Technician","Source","Est. menu value","Payment recorded","Payment method",...(withContact?["Customer","Mobile","Email"]:["Customer ref"])];
+const rows=l.map(b=>[String(b.id).slice(-6),b.date,fmt(b.t),fmt(endT(b)),SL[b.status]||b.status,svcIds(b).map(id=>(svcOf(id)||{}).name||id).join("; "),b.guests||1,techName(b.staff),b.source==="staff"?"Staff":"Online",value(b)||"",paidAmt(b)||"",(b.paid&&b.paid.method)||"",...(withContact?[b.name,b.phone,b.email||""]:["C-"+digits(b.phone).slice(-4)])]);
+const csv="﻿"+[H,...rows].map(r=>r.map(csvCell).join(",")).join("\r\n");const u=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const x=document.createElement("a");x.href=u;x.download=`vina-bookings-${a}-to-${z}${withContact?"":"-anonymised"}.csv`;document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
+logEvent("export",`${l.length} bookings, ${a} to ${z}${withContact?", with contact details":", anonymised"}`);toast(`Exported ${l.length} booking${l.length===1?"":"s"}`);return csv}
+AFTER.reports=()=>{document.querySelectorAll("[data-rp]").forEach(b=>b.onclick=()=>{const t=today(),k=+b.dataset.rp;S.rTo=t;S.rFrom=k?addDays(t,-(k-1)):t;render()});
+document.querySelectorAll("[data-rtab]").forEach(b=>b.onclick=()=>{S.rTab=b.dataset.rtab;render()});
+$("rf").onchange=$("rt").onchange=()=>{let f=$("rf").value,t=$("rt").value;if(!f||!t)return;if(f>t)[f,t]=[t,f];S.rFrom=f;S.rTo=t;render()};
+if($("lapse"))$("lapse").onchange=e=>{S.lapse=+e.target.value;render()};
+document.querySelectorAll("[data-cust]").forEach(r=>r.onclick=()=>{S.route="customers";S.cq=r.dataset.cust;location.hash="#/customers"});
+$("expBtn").onclick=async()=>{const n=B.filter(b=>inRange(b,S.rFrom,S.rTo)).length;if(!n)return toast("No bookings in this date range.",1);
+const r=await choose("Export bookings",`${n} booking${n>1?"s":""} from ${sd(S.rFrom)} to ${sd(S.rTo)}. The anonymised file leaves out names, mobile numbers and emails. Only include contact details if you need them, and store the file securely.`,[["anon","Anonymised"],["full","Include contact details"]]);
+if(r)exportCSV(r==="full")}};
+
+const nReady=()=>Object.values(NOTES).filter(n=>n.status==="ready").length;
+/* ---------- notifications ----------
+There's no SMS provider connected yet, so messages are prepared here and sent from the staff phone
+(the "Text" button opens the phone's messaging app with the message filled in). Each message is stored at
+/notifications/{bookingId}_{type} so the same message is never queued twice, with its status and history. */
+const NT={request:"Request received",confirmed:"Booking confirmed",rejected:"Request declined",rescheduled:"Appointment moved",cancelled:"Appointment cancelled",reminder:"Reminder"};
+let NOTES={};
+function msgText(type,b){const when=`${ld(b.date)} at ${fmt(b.t)}`,first=String(b.name||"").trim().split(/\s+/)[0]||"there";
+return({request:`Hi ${first}, thanks for your booking request at Vina Nail Studio for ${when}. We'll text you to confirm shortly.`,
+confirmed:`Hi ${first}, your Vina Nail Studio appointment on ${when} is confirmed. Code ${String(b.id).slice(-6)}. Need to change it? Call ${PHONE}.`,
+rejected:`Hi ${first}, sorry, we can't fit you in on ${when}. Please call ${PHONE} or book another time online.`,
+rescheduled:`Hi ${first}, your Vina Nail Studio appointment has moved to ${when}. Call ${PHONE} if that doesn't suit.`,
+cancelled:`Hi ${first}, your Vina Nail Studio appointment on ${when} has been cancelled. Call ${PHONE} to rebook.`,
+reminder:`Hi ${first}, a reminder of your Vina Nail Studio appointment tomorrow, ${when}. Dress Smart Onehunga. Call ${PHONE} to change.`})[type]}
+const nKey=(b,t)=>b.id+"_"+t+(t==="rescheduled"?"_"+b.date.replace(/-/g,"")+"_"+Math.round(b.t*100):"");
+async function loadNotes(){try{NOTES=(await api("/notifications"))||{}}catch(e){logErr("notifications load",e)}}
+async function queueNote(b,type){if(!b||!msgText(type,b))return;const k=nKey(b,type);if(NOTES[k])return; /* already queued: never duplicate */
+if(!digits(b.phone)||digits(b.phone).length<7)return;const n={booking:b.id,type,to:b.phone,text:msgText(type,b),status:"ready",created:new Date().toISOString(),log:[{at:new Date().toISOString(),s:"ready",by:USER||"staff"}]};
+NOTES[k]=n;try{await api(`/notifications/${k}`,"PUT",n)}catch(e){n.status="failed";n.error=e.message;logErr("queue notification",e)}}
+async function setNote(k,status,err){const n=NOTES[k];if(!n)return;n.status=status;n.log=[...(n.log||[]),{at:new Date().toISOString(),s:status,by:USER||"staff",...(err?{err}:{})}].slice(-20);if(err)n.error=err;
+try{await api(`/notifications/${k}`,"PATCH",{status,log:n.log,...(err?{error:err}:{})})}catch(e){toast("Couldn't update the message status: "+e.message,1);logErr("notification status",e)}}
+function smsHref(n){return "sms:"+String(n.to).replace(/[^0-9+]/g,"")+(/iPhone|iPad|Mac/.test(navigator.userAgent)?"&":"?")+"body="+encodeURIComponent(n.text)}
+function dueReminders(){const tm=addDays(today(),1);return B.filter(b=>b.date===tm&&b.status==="confirmed"&&!NOTES[nKey(b,"reminder")])}
+VIEWS.notifications=()=>{const L=Object.entries(NOTES).map(([k,n])=>({k,...n,b:B.find(b=>b.id===n.booking)})).sort((x,y)=>String(y.created).localeCompare(String(x.created)));const f=S.nf||"ready";const sh=L.filter(n=>f==="all"||n.status===f);const due=dueReminders();
+const c=s=>L.filter(n=>n.status===s).length;
+return `<div class="alert i"><div><b>How texts work:</b> no SMS service is connected yet, so the system writes each message and you send it from the salon phone. Tap <b>Text</b> to open your messages app with it filled in, then mark it <b>Sent</b>. Each message is created once per booking event, so nothing is sent twice by accident.</div></div>
+${due.length?`<div class="alert w"><div><b>${due.length} reminder${due.length>1?"s":""} for tomorrow</b> not prepared yet.</div><button class="btn sm" id="mkRem" style="margin-left:auto">Prepare reminders</button></div>`:""}
+<div class="tb"><div class="seg">${[["ready","To send",c("ready")],["sent","Sent",c("sent")],["failed","Failed",c("failed")],["skipped","Skipped",c("skipped")],["all","All",L.length]].map(([k,t,n])=>`<button data-nf="${k}" class="${f===k?"on":""}">${t} ${n?`<span class="note">${n}</span>`:""}</button>`).join("")}</div></div>
+<div class="card" style="overflow:hidden">${sh.length?`<table class="tbl resp"><thead><tr><th>Message</th><th>Customer</th><th>Status</th><th></th></tr></thead><tbody>${sh.map(n=>`<tr><td data-l="Message" class="full"><b>${esc(NT[n.type]||n.type)}</b><small>${esc(n.text)}</small><small>${(n.log||[]).map(x=>`${esc(x.s)} ${new Date(x.at).toLocaleString("en-NZ",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}${x.err?" ("+esc(x.err)+")":""}`).join(" · ")}</small></td>
+<td data-l="Customer">${n.b?`<a href="#" data-ob="${n.b.id}">${esc(n.b.name)}</a>`:"Deleted booking"}<small>${esc(n.to)}</small></td><td data-l="Status"><span class="pill ${n.status==="sent"?"p-confirmed":n.status==="failed"?"p-cancelled":n.status==="skipped"?"p-completed":"p-pending"}">${esc(n.status==="ready"?"To send":n.status[0].toUpperCase()+n.status.slice(1))}</span></td>
+<td style="white-space:nowrap;text-align:right">${n.status!=="sent"?`<a class="btn sm g" href="${esc(smsHref(n))}" data-text="${esc(n.k)}">Text</a> <button class="btn sm ok" data-ns="${esc(n.k)}|sent">Sent</button> <button class="btn sm l" data-ns="${esc(n.k)}|failed">Failed</button>${n.status==="ready"?` <button class="btn sm l" data-ns="${esc(n.k)}|skipped">Skip</button>`:""}`:""}</td></tr>`).join("")}</tbody></table>`:empty(f==="ready"?"Nothing to send":"No messages","Messages are prepared automatically when you confirm, decline, move or cancel a booking, and when online requests arrive.")}</div>`};
+AFTER.notifications=()=>{document.querySelectorAll("[data-nf]").forEach(b=>b.onclick=()=>{S.nf=b.dataset.nf;render()});
+document.querySelectorAll("[data-ob]").forEach(a=>a.onclick=e=>{e.preventDefault();openB(a.dataset.ob)});
+document.querySelectorAll("[data-text]").forEach(a=>a.addEventListener("click",()=>{const n=NOTES[a.dataset.text];if(n)n.opened=1}));
+document.querySelectorAll("[data-ns]").forEach(b=>b.onclick=async()=>{const[k,s]=b.dataset.ns.split("|");let err;if(s==="failed"){err=prompt("What went wrong? (e.g. number not in service)","");if(err===null)return;err=err.slice(0,120)||"Not delivered"}await setNote(k,s,err);render()});
+if($("mkRem"))$("mkRem").onclick=async()=>{if(!needOnline())return;const d=dueReminders();for(const b of d)await queueNote(b,"reminder");toast(d.length+" reminder"+(d.length>1?"s":"")+" ready to send");render()}};
+
+/* ---------- activity history & error log ---------- */
+function logEvent(what,detail){try{const l=JSON.parse(localStorage.vinaAudit||"[]");l.unshift({at:new Date().toISOString(),by:USER||"staff",what,detail});localStorage.vinaAudit=JSON.stringify(l.slice(0,200))}catch(e){}}
+function logErr(where,e){try{const l=JSON.parse(localStorage.vinaErrors||"[]");l.unshift({at:new Date().toISOString(),where,msg:String(e&&e.message||e).slice(0,300)});localStorage.vinaErrors=JSON.stringify(l.slice(0,100))}catch(x){}}
+addEventListener("error",e=>logErr("page",e.message+(e.lineno?" @"+e.lineno:"")));addEventListener("unhandledrejection",e=>logErr("async",e.reason));
+const ACTLBL={confirmed:"Confirmed",completed:"Marked completed",no_show:"Marked no-show",cancelled:"Cancelled",pending:"Set to pending"};
+function describe(b,f){const o=[];if(f.status&&f.status!==b.status)o.push(f.rejected?"Request rejected":ACTLBL[f.status]||f.status);if(f.date&&(f.date!==b.date||f.t!==b.t))o.push(`Moved from ${sd(b.date)} ${fmt(b.t)} to ${sd(f.date)} ${fmt(f.t)}`);else if(f.t!=null&&f.t!==b.t)o.push(`Time changed to ${fmt(f.t)}`);
+if(f.staff!=null&&f.staff!==b.staff)o.push(`Technician: ${techName(b.staff)} → ${techName(f.staff)}`);if(f.staffNotes!=null&&f.staffNotes!==(b.staffNotes||""))o.push("Staff note updated");if(f.paid)o.push(`Payment recorded: ${nz$(+f.paid.amt)} ${f.paid.method}`);if(f.paid===null)o.push("Payment removed");return o.join(" · ")}
+async function recordPayment(b){const ex=b.paid||{};$("cbox").innerHTML=`<div class="mh2"><h2>Record payment</h2></div><div class="mb"><p class="note" style="margin-bottom:12px">Enter what the customer actually paid. Menu estimate: ${value(b)?nz$(value(b)):"none"}.</p>
+<div class="g2"><div class="fg"><label class="f" for="payAmt">Amount ($)</label><input id="payAmt" inputmode="decimal" value="${ex.amt||""}"></div><div class="fg"><label class="f" for="payM">Method</label><select id="payM">${["Card","Cash","Gift card","Bank transfer","Other"].map(m=>`<option ${ex.method===m?"selected":""}>${m}</option>`).join("")}</select></div></div><div class="msg" id="payMsg"></div></div>
+<div class="mf">${b.paid?'<button class="btn d" id="payDel" style="margin-right:auto">Remove</button>':""}<button class="btn l" id="payX">Cancel</button><button class="btn ok" id="payOk">Save payment</button></div>`;$("confirm").classList.add("show");setTimeout(()=>$("payAmt").focus(),50);
+const close=()=>$("confirm").classList.remove("show");$("payX").onclick=close;if($("payDel"))$("payDel").onclick=async()=>{close();await patch(b.id,{paid:null},"Payment removed")};
+$("payOk").onclick=async()=>{const v=$("payAmt").value.trim().replace(/^\$/,"");if(!/^\d{1,5}(\.\d{1,2})?$/.test(v)||+v<=0){const m=$("payMsg");m.className="msg err";m.textContent="Enter an amount like 55 or 62.50.";return}close();await patch(b.id,{paid:{amt:+v,method:$("payM").value,at:new Date().toISOString(),by:USER||"staff"}},"Payment recorded")}}
 
 /* settings */
 VIEWS.settings=()=>`<div class="grid2"><div class="stack"><div class="card"><div class="hd"><h3>Account & session</h3></div><div class="bd">
@@ -1269,16 +1414,18 @@ function openB(id){const b=B.find(x=>String(x.id)===String(id));if(!b)return;S.o
 const items=b.items&&b.items.length?b.items:[{person:1,services:[b.svc],extras:[],removal:false}];
 $("drawer").innerHTML=`<div class="dh"><div style="flex:1;min-width:0">${pill(b.status)} <span class="tag">${b.source==="staff"?"Added by staff":"Online request"}</span><h2 style="margin-top:8px">${esc(b.name)}</h2><div><a href="${telHref(b.phone)}">${esc(b.phone)}</a>${b.email?` · <a href="mailto:${esc(b.email)}">${esc(b.email)}</a>`:""}</div></div><button class="ib" data-close aria-label="Close">${ICO.x}</button></div>
 <div class="db"><dl class="kv"><dt>Date</dt><dd>${ld(b.date)}</dd><dt>Time</dt><dd>${fmt(b.t)} – ${fmt(endT(b))} <span class="note">(${durTxt(b.dur)})</span></dd><dt>Technician</dt><dd>${esc(techName(b.staff))}</dd>${b.guests>1?`<dt>Group</dt><dd>${b.guests} people</dd>`:""}<dt>Code</dt><dd>${String(b.id).slice(-6)}</dd>
-<dt>Menu value</dt><dd>${value(b)?"$"+value(b)+" <span class='note'>(estimate)</span>":"—"}</dd></dl>
+<dt>Menu value</dt><dd>${value(b)?"$"+value(b)+" <span class='note'>(estimate)</span>":"—"}</dd>${b.paid?`<dt>Paid</dt><dd><b>${nz$(+b.paid.amt)}</b> <span class="note">${esc(b.paid.method)} · recorded by ${esc(b.paid.by||"staff")}</span></dd>`:""}</dl>
 <div class="sec"><h4>Services</h4>${items.map(it=>`<div style="margin-bottom:8px">${items.length>1?`<b style="color:var(--ink)">Person ${it.person}</b><br>`:""}${(it.services||[]).map(id=>{const s=svcOf(id);return s?`${esc(s.name)} <span class="note">· ${s.dur} min · ${money(s.price,s)}</span>`:"Service"}).join("<br>")}${it.extras&&it.extras.length?`<div class="note">Add-ons: ${esc(it.extras.join(", "))}</div>`:""}${it.removal?`<div class="note">Needs removal</div>`:""}</div>`).join("")}</div>
 <div class="sec"><h4>Customer notes</h4>${b.notes?`<div class="quote">${esc(b.notes)}</div>`:'<span class="note">No notes from the customer.</span>'}${(CUST[custKey(b.phone)]||{}).notes?`<div class="note" style="margin-top:8px"><b>Profile note:</b> ${esc(CUST[custKey(b.phone)].notes)}</div>`:""}
 <label class="f" for="snotes" style="margin-top:12px">Staff notes</label><textarea id="snotes" maxlength="1000" placeholder="Only staff can see this">${esc(b.staffNotes||"")}</textarea><button class="btn l sm" id="saveNotes" style="margin-top:8px">Save note</button></div>
 ${live?`<div class="sec"><h4>Technician</h4><div style="display:flex;gap:8px"><select id="dTech">${[{id:0,name:"Unassigned"},...techs(0),...(b.staff&&!techs(0).some(s=>s.id===b.staff)?[{id:b.staff,name:techName(b.staff)}]:[])].map(s=>`<option value="${s.id}" ${s.id===b.staff?"selected":""}>${esc(s.name)}</option>`).join("")}</select><button class="btn l" id="saveTech">Assign</button></div><div class="msg" id="techMsg"></div></div>
 <div class="sec"><h4>Reschedule</h4><div class="g2"><input type="date" id="rsDate" value="${b.date}"><select id="rsTime"></select></div><div class="msg" id="rsMsg"></div><button class="btn l" id="rsSave" style="margin-top:10px">Move appointment</button></div>`:""}
+${(()=>{const ns=Object.entries(NOTES).filter(([k,n])=>n.booking===b.id);return ns.length?`<div class="sec"><h4>Messages</h4>${ns.map(([k,n])=>`<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><span class="pill ${n.status==="sent"?"p-confirmed":n.status==="failed"?"p-cancelled":n.status==="skipped"?"p-completed":"p-pending"}">${n.status==="ready"?"To send":esc(n.status)}</span><span style="flex:1">${esc(NT[n.type]||n.type)}</span>${n.status!=="sent"?`<a class="btn sm g" href="${esc(smsHref(n))}">Text</a>`:""}</div>`).join("")}<a href="#/notifications" class="note">Manage messages</a></div>`:""})()}
+${Array.isArray(b.log)&&b.log.length?`<div class="sec"><h4>Activity</h4><ul class="actl">${[...b.log].reverse().map(x=>`<li><span>${esc(x.what)}</span><small>${new Date(x.at).toLocaleString("en-NZ",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})} · ${esc(x.by)}</small></li>`).join("")}</ul></div>`:""}
 <div class="sec note">Created ${b.created?new Date(b.created).toLocaleString("en-NZ"):"—"}${b.updated?` · Updated ${new Date(b.updated).toLocaleString("en-NZ")}${b.updatedBy?" by "+esc(b.updatedBy):""}`:""}</div></div>
 <div class="df">${b.status==="pending"?`<button class="btn ok" data-act="confirm">Confirm booking</button><button class="btn d" data-act="reject">Reject</button>`:""}
 ${b.status==="confirmed"?`<button class="btn ok" data-act="complete">Mark completed</button><button class="btn l" data-act="noshow">No-show</button><button class="btn d" data-act="cancel">Cancel</button>`:""}
-${!live?`<button class="btn l" data-act="reopen">Reopen as confirmed</button><button class="btn d" data-act="delete">Delete</button>`:""}</div>`;
+${b.status==="completed"?`<button class="btn ok" data-act="pay">${b.paid?"Edit payment":"Record payment"}</button>`:""}${!live?`<button class="btn l" data-act="reopen">Reopen as confirmed</button><button class="btn d" data-act="delete">Delete</button>`:""}</div>`;
 showDrawer();
 $("saveNotes").onclick=()=>patch(b.id,{staffNotes:$("snotes").value.trim().slice(0,1000)},"Note saved");
 if(live){$("saveTech").onclick=async()=>{const nt=+$("dTech").value;if(nt===b.staff)return;const ci=conflictInfo(b.date,b.t,b.dur,nt,b.id,+b.guests||1);
@@ -1291,8 +1438,9 @@ await load(1);const ci=conflictInfo(d,t,b.dur,b.staff,b.id,+b.guests||1);if(!ci.
 if(!await ask("Move appointment?",`Move ${esc(b.name)} to <b>${sd(d)} at ${fmt(t)}</b>? Remember to let the customer know.`,"Move"))return;patch(b.id,{date:d,t},"Appointment moved")}}
 document.querySelectorAll("#drawer [data-act]").forEach(x=>x.onclick=()=>act(b,x.dataset.act))}
 async function act(b,a){
+if(a==="pay")return recordPayment(b);
 if(a==="confirm"){const ci=conflictInfo(b.date,b.t,b.dur,b.staff,b.id,+b.guests||1);if(ci.techClash&&!await ask("Technician overlap",`${esc(techName(b.staff))} also has ${esc(ci.techClash.name)} at ${fmt(ci.techClash.t)}. Confirm anyway?`,"Confirm"))return;return patch(b.id,{status:"confirmed",confirmed:new Date().toISOString()},"Booking confirmed. Remember to text the customer.")}
-if(a==="reject"){if(!await ask("Reject this request?",`This will decline ${esc(b.name)}'s request for ${sd(b.date)} at ${fmt(b.t)} and free the time. The customer isn't notified automatically.`,"Reject request",1))return;return patch(b.id,{status:"cancelled",rejected:true,cancelled:new Date().toISOString()},"Request rejected")}
+if(a==="reject"){if(!await ask("Reject this request?",`This will decline ${esc(b.name)}'s request for ${sd(b.date)} at ${fmt(b.t)} and free the time. A text to the customer will be prepared in Messages.`,"Reject request",1))return;return patch(b.id,{status:"cancelled",rejected:true,cancelled:new Date().toISOString()},"Request rejected")}
 if(a==="cancel"){if(!await ask("Cancel appointment?",`Cancel ${esc(b.name)} on ${sd(b.date)} at ${fmt(b.t)}? The time will open up for online booking.`,"Cancel appointment",1))return;return patch(b.id,{status:"cancelled",cancelled:new Date().toISOString()},"Appointment cancelled")}
 if(a==="complete")return patch(b.id,{status:"completed"},"Marked as completed");
 if(a==="noshow"){if(!await ask("Mark as no-show?",`Record that ${esc(b.name)} didn't arrive?`,"Mark no-show",1))return;return patch(b.id,{status:"no_show"},"Marked as no-show")}
@@ -1371,6 +1519,11 @@ const warn=techWarn(ci,tech,date),chg=[];if(date!==b.date||Math.abs(t-b.t)>1e-9)
 if(!await ask(warn?"Technician unavailable":"Move appointment?",`Move ${esc(b.name)} to ${chg.join(" with ")}?${warn?"<br><br>"+warn+" Move anyway?":""} Remember to let the customer know.`,"Move"))return;
 const f={date,t};if(tech!==b.staff)f.staff=tech;patch(b.id,f,"Appointment moved")}
 
+/* settings: staff activity and error log (kept on this device) */
+{const base=VIEWS.settings;VIEWS.settings=()=>{const A=JSON.parse(localStorage.vinaAudit||"[]"),E=JSON.parse(localStorage.vinaErrors||"[]");const dt=x=>new Date(x).toLocaleString("en-NZ",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
+return base()+`<div class="grid2" style="margin-top:20px"><div class="card"><div class="hd"><div><h3>Recent activity</h3><div class="sub">Changes made on this device. Each booking also keeps its own history.</div></div></div>${A.length?`<ul class="actl bd">${A.slice(0,40).map(x=>`<li><span>${esc(x.detail||x.what)}</span><small>${dt(x.at)} · ${esc(x.by)}</small></li>`).join("")}</ul>`:empty("No activity yet")}</div>
+<div class="card"><div class="hd"><div><h3>Error log</h3><div class="sub">Problems saving or loading data</div></div>${E.length?'<button class="btn l sm" id="clrErr">Clear</button>':""}</div>${E.length?`<ul class="actl bd">${E.slice(0,40).map(x=>`<li><span><b>${esc(x.where)}</b>: ${esc(x.msg)}</span><small>${dt(x.at)}</small></li>`).join("")}</ul>`:empty("No errors","Nothing has gone wrong on this device.")}</div></div>`};
+const ba=AFTER.settings;AFTER.settings=()=>{if(ba)ba();if($("clrErr"))$("clrErr").onclick=()=>{localStorage.removeItem("vinaErrors");render()}}}
 function start(){nzClock($("clock"));initDrag();addEventListener("hashchange",route);
 if(localStorage.vinaSb==="c")document.body.classList.add("collapsed");
 $("collapse").onclick=e=>{e.preventDefault();document.body.classList.toggle("collapsed");localStorage.vinaSb=document.body.classList.contains("collapsed")?"c":""};
